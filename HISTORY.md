@@ -1,0 +1,74 @@
+# History of HSM STUDIO
+
+Everything that was done to reach v1.0 (December 2026), including what was tried
+and left out. It all grew out of one question: what else can this pedal do?
+
+## 1. Research
+
+* Studied the source that Hotone published for the Ampero Mini and the layout of the
+  V2.2 update file: a package with a checksum and four segments, the first one
+  holding the main processor's program and data.
+* Disassembled the relevant parts of the main program.
+* Wrote a small emulator that runs the firmware's own routines on a computer, with
+  screen, hardware and audio processor replaced by recorders, so that every change
+  could be checked before touching a pedal.
+
+## 2. Private builds
+
+The first builds, for the author's own pedal, were made on top of another community
+mod for the Ampero Mini. **Nothing from that mod is part of this release:** none of
+its code is in this repository or in the firmware it produces, and its features are
+not described here as ours. What was developed on those builds:
+
+* an HSM Studio boot animation drawn from the studio logo, with the firmware
+  version in the corner, and the name `HSM STUDIO v1.0` on the About screen;
+* new footswitch LED colours;
+* a fix for CTRL 2 and CTRL 3, whose on/off states lived in the same memory as the
+  global EQ;
+* **AMP mode** on the EXP/FS jack for a latching amp footswitch;
+* an optional **global tap tempo**;
+* **global EQ** screens;
+* the **HSM** screen theme, built from the colours of the boot animation, and a
+  later restyle of the lower fields of the home screen, because white text on the
+  bright yellow was hard to read;
+* some adjustments to features of that other mod.
+
+The first of these builds was flashed and worked; a later one was flashed and the
+HSM theme approved on the real screen. Several of the newer functions still had no
+hardware confirmation.
+
+## 3. Tried and dropped
+
+* **All ten Sound Clone slots in the AMP block.** It was built into the firmware,
+  but Ampero Editor makes its model lists from its own files and, from reading the
+  program, version 1.6.0 closes while synchronising a preset that uses a model it
+  does not list. Keeping the change would have required a modified editor on every
+  computer, so Hotone's arrangement was restored. *If you mod this firmware, keep in
+  mind: do not move or add model IDs the stock editor does not know.*
+* **Putting every effect in FX1, FX2 and FX3:** not a simple change.
+* **More IR slots in the CAB block:** the stock editor offers only ten on the Mini.
+* **Sending model lists from the pedal to the editor:** the editor only reads its
+  own files.
+* A custom editor for macOS and Linux, and a Linux setup for the official editor,
+  were looked into and set aside. Neither is part of this project.
+
+## 4. v1.0, public release
+
+For publication, HSM STUDIO was **rebuilt directly on Hotone's official V2.2**, so
+that anyone can reproduce it from Hotone's own download:
+
+* our functions were ported to the official program and hooked at Hotone's own code;
+* the program area, which has no free space, is extended by 128 bytes to hold long
+  jumps, and the room for the new code comes from replacing Hotone's boot animation
+  with a much smaller one;
+* the LED routine, preset loading and GLOBAL screens were re-examined on the
+  official code;
+* the result was checked in the emulator against the official firmware, with more
+  than 20,000 automated checks;
+* an offline web patcher and a Python build script were written, so that no
+  firmware file has to be distributed.
+
+This public build has **not yet been flashed on a real pedal**.
+
+SHA-256 of `HSM_AMPERO_MINI_v1.0.bin`:
+`471893024b0b2bc1ada6cbb5922217f8dcd983543e3f94befee9c2ec66eca5ac`

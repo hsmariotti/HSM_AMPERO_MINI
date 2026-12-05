@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HSM_AMPERO_MINI patcher</title>
+<style>
+  body { margin: 0; background: #111722; color: #fff; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { color: #fcb712; margin: 0 0 4px; }
+  h2 { color: #fcb712; font-size: 1.1rem; margin: 28px 0 8px; }
+  a { color: #fcb712; }
+  .drop { display: block; background: #53441e; border: 3px solid #fcb712; border-radius: 6px;
+          padding: 28px; text-align: center; cursor: pointer; font-weight: 700; }
+  .drop.over { background: #8a6a14; }
+  .drop input { display: block; margin: 12px auto 0; }
+  #status { margin: 16px 0; min-height: 1.5em; white-space: pre-line; overflow-wrap: anywhere; }
+  #status.bad { color: #ff9d8a; }
+  #download { display: inline-block; background: #53441e; border: 3px solid #fcb712; border-radius: 6px;
+              color: #fff; padding: 12px 20px; text-decoration: none; font-weight: 700; }
+  #download[hidden] { display: none; }
+  code { background: #1d2535; padding: 1px 5px; border-radius: 3px; word-break: break-all; }
+  .warn { border-left: 4px solid #fcb712; padding-left: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>HSM STUDIO v@VERSION@</h1>
+  <p>Unofficial custom firmware for the <strong>Hotone Ampero Mini</strong>. This page builds it from
+  Hotone's official V2.2 firmware, which <em>you</em> download. Everything runs in your browser:
+  nothing is uploaded and nothing is sent to the pedal.</p>
+
+  <h2>Steps</h2>
+  <ol>
+    <li>Download the official Ampero Mini <strong>V2.2</strong> firmware from Hotone's website.</li>
+    <li>Choose that file below: Hotone's <code>.zip</code> as downloaded, or the <code>.bin</code> inside it.</li>
+    <li>Save the result and flash it with Hotone's Ampero Editor (see the README).</li>
+  </ol>
+
+  <label class="drop" id="drop">Drop the official V2.2 <code>.zip</code> or <code>.bin</code> here, or choose it
+    <input type="file" id="file" accept=".zip,.bin">
+  </label>
+  <div id="status" role="status"></div>
+  <a id="download" hidden>Download @NAME@</a>
+
+  <h2>Before you flash</h2>
+  <div class="warn">
+    <p><strong>Flashing erases your user presets.</strong> Back them up first with <em>Export All
+    Patches</em> in Ampero Editor, write down your GLOBAL settings, and keep your IR and Sound Clone
+    files. Keep the official firmware at hand so you can go back.</p>
+    <p><strong>This build has only been verified in an emulator. It has not been flashed on a real
+    pedal yet.</strong></p>
+    <p>Unofficial firmware, not affiliated with or endorsed by Hotone. It may void your warranty and
+    you use it entirely at your own risk. Free, for non-commercial use only.</p>
+    <p><strong>HSM Studio and the author accept no responsibility or liability for any damage to your
+    pedal or other equipment, lost data or loss of warranty caused by updating or using this
+    firmware.</strong></p>
+  </div>
+
+  <h2>Checksums (SHA-256)</h2>
+  <p>Official V2.2 <code>.bin</code>: <code>@INPUT_SHA@</code><br>
+     HSM STUDIO v@VERSION@ output: <code>@OUTPUT_SHA@</code></p>
+</main>
+
+<script>
+"use strict";
+const INPUT_SHA = "@INPUT_SHA@";
+const OUTPUT_SHA = "@OUTPUT_SHA@";
+const SIZE = @SIZE@;                 // official .bin
+const INSERT_AT = @INSERT_AT@;       // end of the program area, which grows
+const INSERT = @INSERT@;             // by this many bytes
+const NAME = "@NAME@";
+const DELTA = "@DELTA@";
+
+function sha256(bytes) {
+  const K = new Uint32Array(64), H = new Uint32Array(8);
+  for (let n = 2, i = 0; i < 64; n++) {
+    let prime = true;
+    for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+    if (!prime) continue;
+    if (i < 8) H[i] = (Math.sqrt(n) % 1) * 4294967296;
+    K[i++] = (Math.cbrt(n) % 1) * 4294967296;
+  }
+  const length = bytes.length, total = ((length + 72) >>> 6) << 6;
+  const data = new Uint8Array(total);
+  data.set(bytes);
+  data[length] = 0x80;
+  const view = new DataView(data.buffer);
+  view.setUint32(total - 8, Math.floor(length / 0x20000000));
+  view.setUint32(total - 4, (length << 3) >>> 0);
+  const w = new Uint32Array(64);
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let block = 0; block < total; block += 64) {
+    for (let i = 0; i < 16; i++) w[i] = view.getUint32(block + 4 * i);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = w[i - 16] + s0 + w[i - 7] + s1;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0;
+      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] += v; });
+  }
+  return Array.from(H, v => v.toString(16).padStart(8, "0")).join("");
+}
+
+/* The .bin inside Hotone's .zip. */
+async function unzip(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let end = bytes.length - 22;
+  while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error("That .zip could not be read. Unzip it and choose the .bin file.");
+  const count = view.getUint16(end + 10, true);
+  let at = view.getUint32(end + 16, true);
+  const found = [];
+  for (let i = 0; i < count; i++) {
+    const method = view.getUint16(at + 10, true), packed = view.getUint32(at + 20, true);
+    const nameLength = view.getUint16(at + 28, true);
+    const skip = nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+    const local = view.getUint32(at + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength));
+    if (/\.bin$/i.test(name) && !name.startsWith("__MACOSX/")) found.push({ method, packed, local });
+    at += 46 + skip;
+  }
+  if (found.length !== 1) throw new Error("Expected exactly one .bin inside the .zip.");
+  const { method, packed, local } = found[0];
+  const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+  const data = bytes.subarray(start, start + packed);
+  if (method === 0) return data.slice();
+  if (method !== 8 || typeof DecompressionStream === "undefined")
+    throw new Error("This browser cannot unpack that .zip. Unzip it and choose the .bin file.");
+  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+function applyDelta(target, delta) {
+  let at = 0, position = 0;
+  const varint = () => {
+    let value = 0, shift = 0, byte;
+    do { byte = delta[at++]; value += (byte & 0x7f) * 2 ** shift; shift += 7; } while (byte & 0x80);
+    return value;
+  };
+  while (at < delta.length) {
+    position += varint();
+    const length = varint();
+    target.set(delta.subarray(at, at + length), position);
+    at += length;
+    position += length;
+  }
+}
+
+function patch(input) {
+  const digest = sha256(input);
+  if (digest === OUTPUT_SHA) throw new Error("This file already is HSM STUDIO. Flash it as it is.");
+  if (input.length !== SIZE || digest !== INPUT_SHA)
+    throw new Error("This is not Hotone's official Ampero Mini V2.2 firmware.\nIts SHA-256 is " + digest);
+  const output = new Uint8Array(SIZE + INSERT);
+  output.set(input.subarray(0, INSERT_AT));
+  output.set(input.subarray(INSERT_AT), INSERT_AT + INSERT);
+  applyDelta(output, Uint8Array.from(atob(DELTA), c => c.charCodeAt(0)));
+  if (sha256(output) !== OUTPUT_SHA) throw new Error("The result did not match the expected checksum. Nothing was saved.");
+  return output;
+}
+
+async function build(bytes) {
+  const zipped = bytes[0] === 0x50 && bytes[1] === 0x4b;
+  return patch(zipped ? await unzip(bytes) : bytes);
+}
+
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id);
+  const say = (text, bad) => { $("status").textContent = text; $("status").className = bad ? "bad" : ""; };
+  let url = null;
+  async function handle(file) {
+    $("download").hidden = true;
+    if (!file) return;
+    say("Checking " + file.name + " …");
+    await new Promise(resolve => setTimeout(resolve, 50));
+    try {
+      const output = await build(new Uint8Array(await file.arrayBuffer()));
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(new Blob([output], { type: "application/octet-stream" }));
+      $("download").href = url;
+      $("download").download = NAME;
+      $("download").hidden = false;
+      say("Done. The checksum matches. Read the notes below before flashing.");
+    } catch (error) {
+      say(error.message, true);
+    }
+  }
+  $("file").addEventListener("change", event => handle(event.target.files[0]));
+  for (const name of ["dragover", "dragleave", "drop"]) {
+    $("drop").addEventListener(name, event => {
+      event.preventDefault();
+      $("drop").classList.toggle("over", name === "dragover");
+      if (name === "drop") handle(event.dataTransfer.files[0]);
+    });
+  }
+}
+</script>
+</body>
+</html>
