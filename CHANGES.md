@@ -25,38 +25,7 @@ behave as Hotone made it.
 | Global EQ | processed, but no screen on the Mini | **three pages of controls** |
 | CTRL 2 / CTRL 3 states | share memory with the global EQ | **own memory**, off at every preset load |
 
-## 1. "HSM" screen theme
-
-An eighth theme in **GLOBAL › Display**, after Hotone's seven.
-
-* Colours taken from the HSM Studio logo: navy background `#111722`, yellow
-  highlights `#fcb712`, and a slightly deeper yellow `#e5a50f` behind white text.
-  A full table of 32 interface colours.
-* Switched on once, at the first boot of this firmware (and again after a factory
-  reset). After that, the theme you choose is kept.
-* **Home screen:** the preset slider row is drawn like the CTRL/EXP, DRUM, GLOBAL
-  and EDIT buttons: dark gold, rounded corners, yellow border, white text. The three
-  quick access parameters have no box of their own: only the value bar has a
-  background and a border.
-* **Preset slider:** gold thumb, a little smaller, so that the border stays visible.
-* **Value bars on every screen:** dark gold fill (`#8a6a14`), navy background and
-  yellow frame, so the white values stay readable.
-* **Dark pictures repainted in navy:** GLOBAL menu icons, TEMPO and VOLUME, the power
-  button, the expression pedal calibration screens and the © of the About screen.
-  The colour swaps are done in memory and are exactly reversible.
-* **Looper screen, message boxes** and other hand drawn backgrounds follow the theme.
-* **Rename keyboard:** its own set of navy and gold keys.
-* Hotone's seven themes are left exactly as they were.
-
-| Hotone V2.2 | HSM STUDIO |
-|---|---|
-| ![Home screen, Hotone V2.2](images/screens/home-official.png) | ![Home screen, HSM theme](images/screens/home-hsm.png) |
-| ![EDIT screen, HSM theme](images/screens/edit-hsm.png) | ![Rename keyboard, HSM theme](images/screens/rename-keyboard.png) |
-
-*Screens drawn by the firmware itself in a computer emulator, with a demo preset;
-not photographs.*
-
-## 2. Boot animation and name
+## 1. Boot animation and name
 
 * New HSM Studio boot animation, 800 × 480: the letters H, S and M rise into place
   and STUDIO is painted from left to right. "Firmware v1.0" is written in the corner.
@@ -68,7 +37,7 @@ not photographs.*
 
 ![About screen showing HSM STUDIO v1.0](images/screens/about.png)
 
-## 3. Footswitch LEDs
+## 2. New footswitch LEDs
 
 | Situation | Hotone V2.2 | HSM STUDIO v1.0 |
 |---|---|---|
@@ -79,56 +48,7 @@ not photographs.*
 
 When the tap tempo changes, the flashing follows it.
 
-## 4. AMP mode: a latching amp footswitch on the EXP/FS jack
-
-Many amp channel switches are simple **latching** one button pedals with a TS plug.
-They do not fit Hotone's momentary footswitch modes. AMP mode makes them work.
-
-**GLOBAL › EXP/FS**
-
-| Field | Meaning |
-|---|---|
-| MODE | EXP, Single FS, Dual FS or **AMP** |
-| AMP AS | the pedal acts as external footswitch **FS3** or **FS4** |
-| FS3 TAP / FS4 TAP | the function triggered by each click |
-
-* **Every change of the switch is one click**, whether the contact closes or opens.
-  There is no "hold" function.
-* Available functions: CTRL 1, CTRL 2, CTRL 3, Looper Rec/Play, Looper Stop, Looper,
-  Drum On/Off, Drum, Tuner, Bank+, Bank−, Tap Tempo, Patch+, Patch−, FX1, FX2, AMP,
-  NR, CAB, EQ, FX3, DLY and RVB On/Off.
-* The function is the same FS3 TAP / FS4 TAP setting used by Hotone's footswitch
-  modes.
-* The light on the amp footswitch only shows the position of its latch, not the
-  state in the pedal.
-* The switch is ignored during the first 3 seconds after power on, and changes less
-  than 80 ms apart count as one (contact bounce). Plugging or unplugging may count
-  as a click.
-* Only the tip contact of the plug is used.
-* The mode is kept after power off.
-* Ampero Editor shows AMP mode as "Single FS". Choosing a jack mode in the editor
-  leaves AMP mode.
-
-![AMP mode in GLOBAL, EXP/FS](images/screens/amp-mode.png)
-
-## 5. Global tap tempo
-
-**GLOBAL › Display › page 2 › TAP TEMPO: PRESET or GLOBAL.** The default is PRESET,
-which is the stock behaviour.
-
-In **GLOBAL** there is a single tempo:
-
-* it stays when you change presets, and after power off;
-* tapping, the touch screen, MIDI and the editor change it;
-* loading, importing or restoring presets does not change it;
-* the first tap no longer jumps to 500 ms before your second tap;
-* if you save a preset while in GLOBAL, the global tempo is stored in that preset;
-* it covers 40 to 250 BPM (1500 to 240 ms);
-* a factory reset returns to PRESET.
-
-![TAP TEMPO set to GLOBAL](images/screens/tap-global.png)
-
-## 6. Global EQ
+## 3. Global EQ
 
 The V2.2 firmware already processes a global EQ, but the Ampero Mini offers no
 screen for it. HSM STUDIO adds one: **GLOBAL › I/O**, then **>** for pages 2 to 4.
@@ -160,13 +80,62 @@ Touch the sides of a row to step the value, or drag its bar.
 > **Set GLOBAL EQ to OFF before flashing any other firmware, including Hotone's.**
 > Firmware without these screens cannot switch it off.
 
-## 7. Fix: CTRL 2 and CTRL 3
+## 4. Global tap tempo
+
+**GLOBAL › Display › page 2 › TAP TEMPO: PRESET or GLOBAL.** The default is PRESET,
+which is the stock behaviour.
+
+In **GLOBAL** there is a single tempo:
+
+* it stays when you change presets, and after power off;
+* tapping, the touch screen, MIDI and the editor change it;
+* loading, importing or restoring presets does not change it;
+* the first tap no longer jumps to 500 ms before your second tap;
+* if you save a preset while in GLOBAL, the global tempo is stored in that preset;
+* it covers 40 to 250 BPM (1500 to 240 ms);
+* a factory reset returns to PRESET.
+
+![TAP TEMPO set to GLOBAL](images/screens/tap-global.png)
+
+## 5. AMP mode for a latching amp footswitch - you can use your amp footswitch to activate new features
+
+Many amp channel switches are simple **latching** one button pedals with a TS plug.
+They do not fit Hotone's momentary footswitch modes. AMP mode makes them work.
+
+**GLOBAL › EXP/FS**
+
+| Field | Meaning |
+|---|---|
+| MODE | EXP, Single FS, Dual FS or **AMP** |
+| AMP AS | the pedal acts as external footswitch **FS3** or **FS4** |
+| FS3 TAP / FS4 TAP | the function triggered by each click |
+
+* **Every change of the switch is one click**, whether the contact closes or opens.
+  There is no "hold" function.
+* Available functions: CTRL 1, CTRL 2, CTRL 3, Looper Rec/Play, Looper Stop, Looper,
+  Drum On/Off, Drum, Tuner, Bank+, Bank−, Tap Tempo, Patch+, Patch−, FX1, FX2, AMP,
+  NR, CAB, EQ, FX3, DLY and RVB On/Off.
+* The function is the same FS3 TAP / FS4 TAP setting used by Hotone's footswitch
+  modes.
+* The light on the amp footswitch only shows the position of its latch, not the
+  state in the pedal.
+* The switch is ignored during the first 3 seconds after power on, and changes less
+  than 80 ms apart count as one (contact bounce). Plugging or unplugging may count
+  as a click.
+* Only the tip contact of the plug is used.
+* The mode is kept after power off.
+* Ampero Editor shows AMP mode as "Single FS". Choosing a jack mode in the editor
+  leaves AMP mode.
+
+![AMP mode in GLOBAL, EXP/FS](images/screens/amp-mode.png)
+
+## 6. Fix: CTRL 2 and CTRL 3
 
 In V2.2 the on/off states of CTRL 2 and CTRL 3 use the same memory as the global EQ.
 They now have their own memory, so one cannot disturb the other, and both start off
 at power on and every time a preset is loaded.
 
-## 8. Under the hood
+## 7. Under the hood
 
 * Built directly from Hotone's official V2.2; the build refuses any other file
   (SHA-256 check) and checks the original bytes before each patch.
