@@ -1,0 +1,7 @@
+# firmware and personal files never go into the repository
+*.bin
+*.zip
+*.prst
+.env
+__pycache__/
+.DS_Store
