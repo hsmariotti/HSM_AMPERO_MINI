@@ -1,24 +1,18 @@
 # Hotone Ampero Mini custom firmware: HSM STUDIO
 
-**[Build the firmware in your browser and read the update guide at hsmdesign.tech/studio](https://hsmdesign.tech/studio/)**
+**[About the project at hsmdesign.tech/studio](https://hsmdesign.tech/studio/)**
 
-**HSM STUDIO v1.0** is a free, unofficial custom firmware for the **Hotone Ampero
-Mini**, built directly from Hotone's official **V2.2** firmware. Made by a musician
-for other musicians, to unlock a few more tools in a great little pedal: a new
-screen theme, an amp footswitch mode, global tap tempo, global EQ and new LEDs.
-A second [version with scenes](#version-with-scenes) is built from your own
-Dubshift 1.2 file.
+**HSM STUDIO** is a free, unofficial custom firmware for the **Hotone Ampero
+Mini**, built from Hotone's official **V2.2** firmware. Made by a musician for
+other musicians, to unlock a few more tools in a great little pedal: **scenes**, a
+new screen theme, an amp footswitch mode, global tap tempo, global EQ and new LEDs.
 
 ![HSM theme home screen on the Ampero Mini](images/screens/home-hsm.png)
 
 > [!WARNING]
-> **Public beta. The build made from Hotone's official firmware has been verified
-> only in an emulator: it has not been flashed on a real pedal yet.** The version
-> with scenes is based on the one on the author's pedal; its latest visual change
-> has only been checked in an emulator. Flashing modified firmware may make your pedal
-> misbehave, lose data or fail to start, and may void your warranty. If you are not
-> comfortable being among the first to try it, wait for hardware reports in
-> [Issues](https://github.com/hsmariotti/HSM_AMPERO_MINI/issues).
+> **Downloads are paused.** HSM STUDIO will always come with scenes. Our own scene
+> system, written on Hotone's official firmware, is **in development**, and there is
+> nothing to download until it is ready.
 
 > [!CAUTION]
 > **Disclaimer: you update your pedal entirely at your own risk.** HSM Studio and
@@ -32,6 +26,7 @@ This project is **not affiliated with, endorsed by or supported by Hotone**.
 
 | Area | Hotone V2.2 | HSM STUDIO v1.0 |
 |---|---|---|
+| Scenes | none | **in development** |
 | Screen themes | seven | the same seven, plus **HSM** (navy and yellow) |
 | Boot animation | Hotone | **HSM Studio**, with the firmware version |
 | About screen | firmware version V2.2 | **HSM STUDIO v1.0** |
@@ -129,20 +124,17 @@ switching), and turns each press into one click of an external footswitch.
 The CTRL 2 and CTRL 3 states no longer share memory with the global EQ, and go back
 to off every time a preset is loaded.
 
-## Version with scenes
+## Scenes (in development)
 
 > [!NOTE]
-> **This version is built at [hsmdesign.tech/studio](https://hsmdesign.tech/studio/#build),
-> not with the files in this repository.** Scenes do not exist in Hotone's V2.2. The
-> scene system is the work of the [Dubshift](https://dubshift.dev/patch) custom
-> firmware: you build Dubshift yourself from Hotone's official file, and the website
-> applies the HSM STUDIO changes to it. None of Dubshift's code is in this repository.
+> Scenes do not exist in Hotone's V2.2. The pictures below are from the author's own
+> pedal build, which uses the scene system of the Dubshift firmware. The scenes of
+> HSM STUDIO are being written from scratch.
 
-It has the HSM STUDIO features listed above on top of Dubshift's scenes, LFOs, XY
-pad, user drum patterns and Loop Sync. Each scene has the colour of its footswitch
+The plan for the first release: BASE and three more scenes, each turning effect
+blocks on and off, saved in the preset. Each scene has the colour of its footswitch
 LED, and **the whole interface changes colour with the current scene**, so one look
-at the floor tells you where you are on stage. One difference in the menus: here the
-global EQ is on **GLOBAL › I/O, pages 3 to 5**.
+at the floor tells you where you are on stage.
 
 | BASE: cyan | SCENE 2: yellow |
 |---|---|
@@ -155,103 +147,43 @@ preset it shows just its name:
 
 ![Preset with only the BASE scene](images/author-pedal/scene-only-base.png)
 
-### How to build it
-
-1. Download the official **Ampero Mini V2.2** firmware from Hotone's website.
-2. Load it at [dubshift.dev/patch](https://dubshift.dev/patch), keep every option
-   selected and save the **Dubshift 1.2** file.
-3. Drop that file on the builder at
-   [hsmdesign.tech/studio](https://hsmdesign.tech/studio/#build).
-4. Save `HSM_AMPERO_MINI_v1.0_SCENES.bin`, then follow [Back up](#3-back-up) and
-   [Flash](#4-flash) below, choosing this file.
-
-| File | SHA-256 |
-|---|---|
-| Dubshift 1.2 file (every option selected) | `265d8f93714ccc595aa04e102083fd3984c36e56b9ee32f4f9dee5f40f2ef2e3` |
-| `HSM_AMPERO_MINI_v1.0_SCENES.bin` (result) | `38c4f4e1ccc4b5ebf31a19c85ac0fc94b7af012cb3a41d10916bf334f013d55f` |
-
-> [!IMPORTANT]
-> **The ten effects that Dubshift adds are not in this version** (Hyper Fuzz,
-> Opto 2A, Synth, Sustainer, Granular, Freezer, Pitch Parrot, Uni-Vibe, Tape Echo,
-> Shimmer+). If a preset uses one of them, change that effect on the pedal and save
-> before you back up and flash, or Ampero Editor may close. Scenes are not included in the
-> editor's backup, so note them down. Dubshift calls itself alpha software.
-
-## What stays stock (build from the official firmware)
+## What stays stock
 
 Effects, amp models, Sound Clone and IR slots, presets, looper, drums, tuner and
 MIDI are Hotone's. The audio processor firmware and resource data are identical to
 V2.2, byte for byte. **The regular Ampero Editor works without any change.**
 
-## Install
+## Going back to Hotone's firmware
 
-This repository contains **no firmware file**. You build it from your own copy of
-Hotone's official download. These steps build the version without scenes; for the
-other one see [Version with scenes](#version-with-scenes).
+For those who installed the earlier beta. **Flashing erases your user presets.**
 
-### 1. Get the official firmware
-Download the **Ampero Mini V2.2** firmware from Hotone's website.
+1. Set **GLOBAL EQ** to **OFF**.
+2. In Ampero Editor, use **Export All Patches**. Write down your GLOBAL settings and
+   keep your IR and Sound Clone files.
+3. Unplug power and USB. Hold **footswitch 1** while connecting power, then connect
+   USB (directly, no hub).
+4. Open Ampero Editor, click **Update** and choose Hotone's official V2.2 file.
+5. Wait for the success message, power cycle the pedal and import your backup.
+
+If the pedal does not start, enter the update mode again (step 3) and flash the
+official file. This recovery has not been tested with a broken firmware.
 
 | File | SHA-256 |
 |---|---|
 | Official `Ampero Mini_firmware_V2.2.bin` | `2928e3ca297cce1759944418cb91ce73a936a6b35032219086b652c3708c6f7c` |
-| `HSM_AMPERO_MINI_v1.0.bin` (result) | `b5850f855a1e675618449383becdefdbff4d0cb7bab8fb06d1d463f9f0552f73` |
-
-### 2. Build HSM STUDIO
-
-**In the browser (easiest).** Download this repository (**Code › Download ZIP**),
-unzip it and open `patcher.html` in your browser. Drop Hotone's `.zip` (or the
-`.bin` inside it) on the page and save the result. It works offline; nothing is
-uploaded.
-
-**Or with Python 3** (standard library only):
-
-```bash
-python3 firmware/build.py "Ampero Mini_firmware_V2.2.bin"
-```
-
-The result appears in `firmware/`. Neither method sends anything to the pedal.
-
-### 3. Back up
-**Flashing erases your user presets.**
-
-1. In Ampero Editor, use **Export All Patches**.
-2. Write down your GLOBAL settings and keep your IR and Sound Clone files.
-3. Keep Hotone's official V2.2 firmware at hand.
-
-### 4. Flash
-1. Unplug power and USB.
-2. Hold **footswitch 1** while connecting power, then connect USB (directly, no hub).
-3. Open Ampero Editor and click **Update**. With your backup done, accept the
-   warning that user presets will be deleted.
-4. Choose `HSM_AMPERO_MINI_v1.0.bin`.
-5. Wait for the success message. Do not unplug or close anything meanwhile.
-6. Power cycle the pedal and import your backup.
-
-## Going back to Hotone's firmware
-
-1. Set **GLOBAL EQ** to **OFF**.
-2. Back up, then flash Hotone's official V2.2 with the same steps.
-
-If the pedal does not start, try the update mode again (steps 1 and 2 of *Flash*)
-and flash the official file. This recovery has not been tested with a broken
-firmware.
 
 ## Testing status
 
-* **Emulator:** the generated firmware's own routines were run on a computer and
-  compared with the official V2.2: package layout and every changed byte, LEDs, AMP
-  mode, tap tempo, global EQ screens and limits, and the theme. The screens above
-  come from the same emulator. Hardware and the audio processor are simulated, so
-  this does not replace a real test.
-* **Real pedal:** **not yet for the build from the official firmware.** The version
-  with scenes is based on the one on the author's pedal, where the boot animation and
-  the theme were seen; its latest visual change has only been checked in the
-  emulator. AMP mode, global tap tempo and global EQ are still waiting for hardware
-  confirmation.
+* **Emulator:** the firmware's own routines were run on a computer and compared with
+  the official V2.2: package layout and every changed byte, LEDs, AMP mode, tap
+  tempo, global EQ screens and limits, and the theme. The screens above come from
+  the same emulator. Hardware and the audio processor are simulated, so this does
+  not replace a real test.
+* **Real pedal:** AMP mode, global tap tempo and global EQ are still waiting for
+  hardware confirmation. Scenes are in development.
 
-**Beta testers are welcome:** if you flash it, please tell how it went in the
-repository's [Issues](https://github.com/hsmariotti/HSM_AMPERO_MINI/issues).
+News and reports: the repository's
+[Issues](https://github.com/hsmariotti/HSM_AMPERO_MINI/issues).
 
 ## More
 
