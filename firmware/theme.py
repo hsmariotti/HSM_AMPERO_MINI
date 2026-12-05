@@ -4,6 +4,7 @@ and the lower fields of the home screen.
 Used by build.py. The colours come from the boot animation: navy #111722 and
 yellow #fcb712. The code that runs on the pedal is in hsm.c and hsm.s.
 """
+import colorsys
 import itertools
 import struct
 
@@ -19,6 +20,16 @@ HSM_COLORS = (
     "1d2535 fcb712 1a2232 e5a50f 6e6244 ffffff fcb712 ff0000 "      # 16 to 23
     "111722 fcb712 6f571c 1c2434 fcb712 1a2232 0c1019 53441e"       # 24 to 31
 ).split()
+
+LIT = "8a6a14"                             # GOLD_LIT: filled part of bars and slider
+# With scenes the yellow of the theme takes the colour of the scene on stage, one
+# of the seven the footswitch LEDs can show: cyan, yellow (HSM's own, also used
+# by presets without scenes), red, purple, green, blue and white. A hue is given
+# as (degrees, brightness); white swaps each yellow for a grey that keeps white
+# text readable.
+WHITE_GREYS = {"fcb712": "e9ebf0", "e5a50f": "6d707b", "8a6a14": "686b76", "53441e": "43454e",
+               "6e6244": "60626b", "5f4c1d": "4a4c55", "6f571c": "555761"}
+SCENE_HUES = ((188, 0.88), None, (2, 1.0), (268, 1.0), (128, 0.74), (214, 1.0), "white")
 
 COLOR_TABLE = 0x800044C0                   # 7 themes x 32 colours 0x00BBGGRR
 COLOR_LITERALS = (0x0743C, 0x28F88, 0x3A5BC)
@@ -54,6 +65,22 @@ def _word(value):
 
 def _rgb(text):
     return tuple(bytes.fromhex(text))
+
+
+def _tint(color, scene):
+    """A colour of the yellow family moved to the hue of a scene; others stay."""
+    h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in color))
+    if scene is None or not (30 <= h * 360 <= 55 and s > 0.25):
+        return color
+    if scene == "white":
+        return _rgb(WHITE_GREYS[bytes(color).hex()])
+    moved = colorsys.hsv_to_rgb(scene[0] / 360, s, v * scene[1])
+    return tuple(round(c * 255) for c in moved)
+
+
+def _bgr(color):
+    r, g, b = color
+    return _word(r | g << 8 | b << 16)
 
 
 def _luma(color):
@@ -220,6 +247,12 @@ def apply(read, patch, new_table, symbols):
     colors = new_table(stock + row)
     for literal in COLOR_LITERALS:
         patch(literal, _word(COLOR_TABLE), _word(colors))
+
+    # scenes: where the HSM row is, and what it holds in each scene
+    palettes = b"".join(_bgr(_tint(_rgb(c), scene))
+                        for scene in SCENE_HUES for c in HSM_COLORS + [LIT])
+    scene_theme = new_table(_word(colors + HSM * 32 * 4) + palettes)
+    patch(symbols["scene_theme_data"], bytes(4), _word(scene_theme))
 
     # keyboard keys: three new pictures and the tables with 8 themes
     hsm_keys = []

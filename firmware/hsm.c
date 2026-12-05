@@ -639,7 +639,7 @@ void theme_images(void)
 #define C_FILL          5                  /* inside of the top buttons */
 #define C_EDGE          7                  /* border of the top buttons */
 #define C_FRAME         20                 /* thin frames */
-#define GOLD_LIT        0x00146a8au        /* #8a6a14: lit or filled, still readable */
+extern u32 scene_lit;                      /* lit or filled parts: scenes.c */
 
 struct draw { void *window; int command, item, reserved, x0, y0, x1, y1; };
 
@@ -667,7 +667,7 @@ int theme_home_paint(void)
     outline_round(20, 86, 320, 150, 3);
     outline_round(326, 86, 780, 150, 3);
     outline_round(HOME_RECTS[0][0], HOME_RECTS[0][1], HOME_RECTS[0][2], HOME_RECTS[0][3], 3);
-    field(118, 308, 681, 359, fill, edge);         /* preset slider row */
+    field(118, 308, 539, 359, fill, edge);         /* preset slider row; "+ SCENE" beside it */
     gui_pen(2);
     gui_color(user_color(C_FRAME));
     draw_line(170, 98, 170, 138);
@@ -682,7 +682,7 @@ int theme_slider_thumb(const struct draw *d)
 {
     if (SKIN != SKIN_HSM || d->command != 0x13)
         return 0;
-    gui_color(GOLD_LIT);
+    gui_color(scene_lit);
     fill_round(d->x0 + 4, d->y0 + 4, d->x1 - 4, d->y1 - 4, 3);
     return 1;
 }
@@ -694,7 +694,7 @@ void theme_bar_props(u32 *props, int index)
 {
     if (SKIN == SKIN_HSM) {
         for (int i = 0; i < 4; i++) {
-            props[i] = GOLD_LIT;
+            props[i] = scene_lit;
             props[4 + i] = user_color(C_NAVY);
         }
         props[8] = user_color(C_EDGE);

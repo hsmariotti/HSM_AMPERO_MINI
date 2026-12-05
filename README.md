@@ -7,12 +7,7 @@ Mini**, built from Hotone's official **V2.2** firmware. Made by a musician for
 other musicians, to unlock a few more tools in a great little pedal: **scenes**, a
 new screen theme, an amp footswitch mode, global tap tempo, global EQ and new LEDs.
 
-![HSM theme home screen on the Ampero Mini](images/screens/home-hsm.png)
-
-> [!WARNING]
-> **Downloads are paused.** HSM STUDIO will always come with scenes. Our own scene
-> system, written on Hotone's official firmware, is **in development**, and there is
-> nothing to download until it is ready.
+![HSM STUDIO home screen with four scenes on the Ampero Mini](images/screens/scene-2.png)
 
 > [!CAUTION]
 > **Disclaimer: you update your pedal entirely at your own risk.** HSM Studio and
@@ -22,11 +17,47 @@ new screen theme, an amp footswitch mode, global tap tempo, global EQ and new LE
 
 This project is **not affiliated with, endorsed by or supported by Hotone**.
 
+## Get HSM STUDIO v1.0
+
+No firmware file is distributed here. You build it from your own copy of Hotone's
+official one, in your browser:
+
+1. Download the official **Ampero Mini V2.2** firmware from Hotone's website.
+2. Open the builder at **[hsmdesign.tech/studio](https://hsmdesign.tech/studio/)**,
+   or download [`patcher.html`](patcher.html) from this repository and open it on
+   your computer (it works offline).
+3. Choose Hotone's `.zip` as downloaded, or the `.bin` inside it. Nothing is
+   uploaded. Save `HSM_AMPERO_MINI_v1.0.bin`.
+
+With Python 3 you can build it from the sources instead:
+
+```
+python3 firmware/build.py "Ampero Mini_firmware_V2.2.bin"
+```
+
+| File | SHA-256 |
+|---|---|
+| Official `Ampero Mini_firmware_V2.2.bin` | `2928e3ca297cce1759944418cb91ce73a936a6b35032219086b652c3708c6f7c` |
+| `HSM_AMPERO_MINI_v1.0.bin` | `9b4f0a339cffbb0116c23ebdf10ebaac4b422f240fc243c3614516d0038eba9b` |
+
+## Installing
+
+**Flashing erases your user presets.**
+
+1. In Ampero Editor, use **Export All Patches**. Write down your GLOBAL settings and
+   keep your IR and Sound Clone files. If your pedal has a GLOBAL EQ screen, set it
+   to **OFF**.
+2. Close the editor. Unplug power and USB.
+3. Hold **footswitch 1** while connecting power, then connect USB (directly, no
+   hub).
+4. Open Ampero Editor, click **Update** and choose `HSM_AMPERO_MINI_v1.0.bin`.
+5. Wait for the success message, power cycle the pedal and import your backup.
+
 ## All changes compared with Hotone's V2.2
 
 | Area | Hotone V2.2 | HSM STUDIO v1.0 |
 |---|---|---|
-| Scenes | none | **in development** |
+| Scenes | none | **BASE and three more in every preset** |
 | Screen themes | seven | the same seven, plus **HSM** (navy and yellow) |
 | Boot animation | Hotone | **HSM Studio**, with the firmware version |
 | About screen | firmware version V2.2 | **HSM STUDIO v1.0** |
@@ -40,11 +71,90 @@ This project is **not affiliated with, endorsed by or supported by Hotone**.
 **Every change in full detail, with all settings, ranges and defaults:
 [CHANGES.md](CHANGES.md).**
 
-## What each new feature does
+## Scenes
 
-*About the pictures: every screen below was drawn by the firmware itself, running
-in a computer emulator with a demo preset. They are not photographs; colours on the
-pedal's LCD can look a little different.*
+*About the pictures: every screen on this page was drawn by the firmware itself,
+running in a computer emulator with a demo preset. They are not photographs;
+colours on the pedal's LCD can look a little different.*
+
+A preset has **BASE** and up to **three more scenes**. Each scene has its own on/off
+of the effect blocks and its own parameter values, and is saved with the preset.
+Each one has a colour: both footswitch LEDs show it, and with the HSM theme **the
+whole interface changes colour with the current scene**, so one look at the floor
+tells you where you are on stage.
+
+| BASE: cyan | Scene 2: yellow |
+|---|---|
+| ![Scene BASE in cyan](images/screens/scene-base.png) | ![Scene 2 in yellow, named CRNCH](images/screens/scene-2.png) |
+| **Scene 3: red** | **Scene 4: purple** |
+| ![Scene 3 in red, named SOLO](images/screens/scene-3.png) | ![Scene 4 in purple, without a name](images/screens/scene-4.png) |
+
+On **BASE** the screen shows the preset name. On the other scenes it shows the
+first three letters of the preset name and the scene's name or number, such as
+**MS8 / SOLO** or **MS8 / SCENE 4**.
+
+### Creating and using scenes
+
+A preset without scenes looks as usual, with the preset name bar and a
+**+ SCENE** button beside it.
+
+![Preset without scenes: preset name bar and + SCENE button](images/screens/home-hsm.png)
+
+| Gesture | Result |
+|---|---|
+| Tap **+ SCENE** | creates scene 2, equal to what is playing, and goes there |
+| Hold **+ SCENE** | creates scene 2 and opens its menu |
+| Tap an empty scene button | creates that scene, equal to what is playing, and goes there |
+| Tap a scene button | goes to that scene |
+| Hold a scene button | opens the scene menu |
+| Turn a control or switch a block | belongs to the scene that is playing |
+| **SAVE** | stores the scenes with the preset |
+
+**BASE is the preset itself.** The other scenes keep only what you changed in them:
+change something in BASE that a scene never touched, and the scene follows.
+
+### Scene menu
+
+![Scene menu with names, colours, copy and clear](images/screens/scene-menu.png)
+
+| Option | Result |
+|---|---|
+| NAME | CLEAN, OVDRV, CRNCH, DIST, BMFF, FUZZ, 8FZZ, CHRS, PHSR, FLNGR, TREML, DELY, RVRB or SOLO; tap the marked name again to remove it |
+| COLOR | cyan, yellow, red, purple, green, blue or white |
+| COPY THIS SCENE TO | copies blocks and values to another scene, creating it if empty |
+| CLEAR SCENE | removes the scene; asks for a second tap. BASE cannot be cleared |
+| CLOSE | closes the menu (a footswitch also closes it) |
+
+The interface follows the scene on every screen:
+
+![Effect chain screen in the colour of the red scene](images/screens/scene-edit.png)
+
+### Footswitches in a preset with scenes
+
+| Footswitch | Result |
+|---|---|
+| FS1, tap | previous scene |
+| FS2, tap | next scene |
+| FS1, hold | previous preset |
+| FS2, hold | next preset |
+
+In these presets the CTRL layer (hold FS1) and the TAP layer (hold FS2) are not
+available. **Presets without scenes work exactly as before.**
+
+### Limits
+
+* Block models and their order belong to the whole preset. Giving a block another
+  model makes that block start over, equal in every scene.
+* Preset volume and tap tempo belong to the whole preset. For a louder solo, use the
+  volume of the amp or of a block.
+* A control assigned to the expression pedal follows the pedal and stays out of the
+  scenes.
+* Scenes are for the user presets (P01 to P33).
+* **Ampero Editor backups do not carry scenes**, and importing a preset from the
+  editor clears the scenes of that position.
+* Without **SAVE**, what you did in the scenes is lost when you change presets.
+
+## What else is new
 
 ### 1. Boot animation and name
 
@@ -56,6 +166,8 @@ Editor still sees firmware 2.2.
 | ![HSM Studio boot animation](images/boot.gif) | ![About screen showing HSM STUDIO v1.0](images/screens/about.png) |
 
 ### 2. New footswitch LEDs
+
+In presets without scenes (in presets with scenes both LEDs show the scene colour):
 
 | Situation | Hotone V2.2 | HSM STUDIO |
 |---|---|---|
@@ -124,38 +236,16 @@ switching), and turns each press into one click of an external footswitch.
 The CTRL 2 and CTRL 3 states no longer share memory with the global EQ, and go back
 to off every time a preset is loaded.
 
-## Scenes (in development)
-
-> [!NOTE]
-> Scenes do not exist in Hotone's V2.2. The pictures below are from the author's own
-> pedal build, which uses the scene system of the Dubshift firmware. The scenes of
-> HSM STUDIO are being written from scratch.
-
-The plan for the first release: BASE and three more scenes, each turning effect
-blocks on and off, saved in the preset. Each scene has the colour of its footswitch
-LED, and **the whole interface changes colour with the current scene**, so one look
-at the floor tells you where you are on stage.
-
-| BASE: cyan | SCENE 2: yellow |
-|---|---|
-| ![Scene BASE in cyan](images/author-pedal/scene-base.png) | ![Scene 2 in yellow](images/author-pedal/scene-2.png) |
-| **SCENE 3: red** | **SCENE 4: purple** |
-| ![Scene 3 in red](images/author-pedal/scene-3.png) | ![Scene 4 in purple](images/author-pedal/scene-4.png) |
-
-Unused scenes stay dark and without border, and when BASE is the only scene of a
-preset it shows just its name:
-
-![Preset with only the BASE scene](images/author-pedal/scene-only-base.png)
-
 ## What stays stock
 
-Effects, amp models, Sound Clone and IR slots, presets, looper, drums, tuner and
-MIDI are Hotone's. The audio processor firmware and resource data are identical to
-V2.2, byte for byte. **The regular Ampero Editor works without any change.**
+Effects, amp models, Sound Clone and IR slots, looper, drums, tuner and MIDI are
+Hotone's, and presets without scenes behave as before. The audio processor firmware
+and resource data are identical to V2.2, byte for byte. **The regular Ampero Editor
+works without any change.**
 
 ## Going back to Hotone's firmware
 
-For those who installed the earlier beta. **Flashing erases your user presets.**
+**Flashing erases your user presets and their scenes.**
 
 1. Set **GLOBAL EQ** to **OFF**.
 2. In Ampero Editor, use **Export All Patches**. Write down your GLOBAL settings and
@@ -168,19 +258,16 @@ For those who installed the earlier beta. **Flashing erases your user presets.**
 If the pedal does not start, enter the update mode again (step 3) and flash the
 official file. This recovery has not been tested with a broken firmware.
 
-| File | SHA-256 |
-|---|---|
-| Official `Ampero Mini_firmware_V2.2.bin` | `2928e3ca297cce1759944418cb91ce73a936a6b35032219086b652c3708c6f7c` |
-
 ## Testing status
 
-* **Emulator:** the firmware's own routines were run on a computer and compared with
-  the official V2.2: package layout and every changed byte, LEDs, AMP mode, tap
-  tempo, global EQ screens and limits, and the theme. The screens above come from
-  the same emulator. Hardware and the audio processor are simulated, so this does
-  not replace a real test.
-* **Real pedal:** AMP mode, global tap tempo and global EQ are still waiting for
-  hardware confirmation. Scenes are in development.
+* **Emulator:** the firmware's own routines were run on a computer: scenes by
+  touching the screen and the footswitches, and everything else compared with the
+  official V2.2 (package layout and every changed byte, LEDs, AMP mode, tap tempo,
+  global EQ screens and limits, theme). The screens above come from the same
+  emulator. Hardware and the audio processor are simulated.
+* **Real pedal:** the author has flashed this exact v1.0 on an Ampero Mini and
+  approved it, scenes included. AMP mode, global tap tempo and global EQ are still
+  waiting for specific confirmation on hardware.
 
 News and reports: the repository's
 [Issues](https://github.com/hsmariotti/HSM_AMPERO_MINI/issues).

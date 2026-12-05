@@ -5,16 +5,18 @@ Mini V2.2 firmware** and **HSM STUDIO v1.0**. Anything not listed here is meant 
 behave as Hotone made it.
 
 > [!WARNING]
-> **Experimental, and at your own risk.** These changes have been verified only in
-> an emulator; **this build has not been flashed on a real pedal yet.** HSM Studio
-> and the author accept **no responsibility or liability for any damage to your
-> pedal** or other equipment, lost presets or data, malfunction, failure to start or
-> loss of warranty caused by updating or using this firmware.
+> **At your own risk.** The author has flashed this exact build on a real Ampero
+> Mini; some functions are still waiting for specific confirmation on hardware (see
+> the end of this page). HSM Studio and the author accept **no responsibility or
+> liability for any damage to your pedal** or other equipment, lost presets or data,
+> malfunction, failure to start or loss of warranty caused by updating or using this
+> firmware.
 
 ## At a glance
 
 | Area | Hotone V2.2 | HSM STUDIO v1.0 |
 |---|---|---|
+| Scenes | none | **BASE and three more in every preset** |
 | Screen themes | seven | the same seven, plus **HSM** (navy and yellow) |
 | Boot animation | Hotone | **HSM Studio**, with the firmware version |
 | About screen | firmware version V2.2 | **HSM STUDIO v1.0** |
@@ -24,6 +26,67 @@ behave as Hotone made it.
 | Tap tempo | follows each preset | PRESET as before, or **one GLOBAL tempo** |
 | Global EQ | processed, but no screen on the Mini | **three pages of controls** |
 | CTRL 2 / CTRL 3 states | share memory with the global EQ | **own memory**, off at every preset load |
+
+## Scenes
+
+A preset has **BASE** and up to **three more scenes** (scene 2, 3 and 4).
+
+**What a scene keeps**
+
+* the on/off of the nine effect blocks;
+* the parameter values of those blocks;
+* a name and a colour, if you choose them.
+
+BASE is the preset itself. The other scenes keep only the parameters in which they
+differ from it, so a later change in BASE reaches whatever a scene never touched.
+Block models, block order, preset volume and tap tempo belong to the whole preset.
+
+**Home screen**
+
+* A preset without scenes keeps Hotone's display; the preset name bar takes three
+  quarters of its row and a **+ SCENE** button takes the rest.
+* With scenes, the bar makes room for four scene buttons. Above them: the preset
+  number and, on BASE, the preset name; on the other scenes, the first three letters
+  of the preset name and the scene's name or **SCENE n**.
+* Tap a button to go to a scene, or to create it from the one playing. Hold it for
+  the scene menu.
+
+**Scene menu**
+
+* **NAME:** CLEAN, OVDRV, CRNCH, DIST, BMFF, FUZZ, 8FZZ, CHRS, PHSR, FLNGR, TREML,
+  DELY, RVRB, SOLO. Tap the marked name again to remove it.
+* **COLOR:** cyan, yellow, red, purple, green, blue, white. Without a choice: BASE
+  cyan, scene 2 yellow, scene 3 red, scene 4 purple.
+* **COPY THIS SCENE TO:** blocks and values go to another scene, creating it if
+  empty; it keeps its own name and colour.
+* **CLEAR:** removes the scene after a second tap. BASE cannot be cleared; when the
+  last other scene goes, the preset name bar returns.
+
+**Footswitches, LEDs and colours** (presets with scenes only)
+
+* FS1 / FS2, tap: previous / next scene. Hold: previous / next preset.
+* The CTRL and TAP layers of the footswitches are not available in these presets.
+* Both LEDs show the colour of the current scene. With the HSM theme, the yellow of
+  the whole interface takes that colour.
+
+**Saving**
+
+* **SAVE** writes the scenes with the preset, and you stay on the scene you were.
+* Loading a preset starts on BASE. Without SAVE, changes are lost when you change
+  presets.
+* On/off, names and colours are stored inside the preset; parameter values in one
+  flash sector per user preset (P01 to P33), in an area V2.2 does not use. A factory
+  reset erases them with the user presets.
+* **Ampero Editor backups do not carry scenes**, and importing a preset from the
+  editor clears the scenes of that position.
+* A parameter assigned to the expression pedal follows the pedal and stays out of
+  the scenes. Giving a block another model makes it start over in every scene.
+
+| Without scenes | BASE | Scene 3, named SOLO |
+|---|---|---|
+| ![Home screen without scenes](images/screens/home-hsm.png) | ![Scene BASE](images/screens/scene-base.png) | ![Scene 3 in red](images/screens/scene-3.png) |
+
+![Scene menu](images/screens/scene-menu.png)
 
 ## 1. Boot animation and name
 
@@ -38,6 +101,8 @@ behave as Hotone made it.
 ![About screen showing HSM STUDIO v1.0](images/screens/about.png)
 
 ## 2. New footswitch LEDs
+
+In presets with scenes both LEDs show the scene colour. In the others:
 
 | Situation | Hotone V2.2 | HSM STUDIO v1.0 |
 |---|---|---|
@@ -139,10 +204,10 @@ at power on and every time a preset is loaded.
 
 * Built directly from Hotone's official V2.2; the build refuses any other file
   (SHA-256 check) and checks the original bytes before each patch.
-* The main program, which has no free space, is extended by 128 bytes to hold long
+* The main program, which has no free space, is extended by 192 bytes to hold long
   jumps.
 * Hotone's boot animation (about 600 KB) is replaced by a much smaller one (about
-  19 KB). The freed memory holds the new code (under 5 KB) and the theme tables.
+  19 KB). The freed memory holds the new code (about 16 KB) and the theme tables.
 * The **audio processor firmware and the resource data are not touched**: they are
   identical to V2.2, byte for byte.
 
@@ -151,21 +216,23 @@ Addresses and hooks are listed in [TECHNICAL.md](TECHNICAL.md); all source is in
 
 ## What does not change
 
-Effects, amp models and their sound; Sound Clone and IR slots; presets; looper;
-drum machine; tuner; MIDI; USB audio. **The regular Ampero Editor is used without
-any modification.**
+Effects, amp models and their sound; Sound Clone and IR slots; presets without
+scenes; looper; drum machine; tuner; MIDI; USB audio. **The regular Ampero Editor
+is used without any modification.**
 
 ## What has been verified, and what has not
 
-* **Verified in an emulator:** package layout and every changed byte, LEDs, AMP
-  mode, global tap tempo, global EQ screens and limits, and the theme, compared with
-  the official V2.2 (more than 20,000 automated checks). The screens on this page
-  are drawn by the firmware in the same emulator. Hardware and the audio processor
-  are simulated.
-* **Not yet verified on a real pedal:** this exact build. In particular, nobody has
-  confirmed yet that Hotone's updater accepts the slightly larger file, how AMP
-  mode behaves with a real footswitch, global tap tempo, the sound of the global EQ,
-  or how the theme looks on every screen. Small visual imperfections are possible.
+* **Verified in an emulator:** scenes, by touching the screen and the footswitches
+  (behaviour, saving and loading, changing screens); and, compared with the official
+  V2.2, package layout and every changed byte, LEDs, AMP mode, global tap tempo,
+  global EQ screens and limits, and the theme (more than 20,000 automated checks).
+  The screens on this page are drawn by the firmware in the same emulator. Hardware
+  and the audio processor are simulated.
+* **On a real pedal:** the author has flashed this exact build and approved it,
+  scenes included.
+* **Still waiting for specific confirmation on a real pedal:** AMP mode with a real
+  footswitch, global tap tempo and the sound of the global EQ. Small visual
+  imperfections are possible.
 
 Reports are welcome in the repository's **Issues**.
 

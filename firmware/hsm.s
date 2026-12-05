@@ -227,13 +227,60 @@
         bx lr
 
 @ ----------------------------------------------------------- CTRL 2 / 3 -----
-@ CTRL 2 and CTRL 3 go back to off every time a preset is loaded (0x22E9C).
-        hook preset_reset
-        push {r0, r1}
-        addr r0, FLAGS
-        movs r1, #0
-        str r1, [r0]
-        pop {r0, r1}
+@ CTRL 2 and CTRL 3 go back to off every time a preset is loaded (0x22E9C),
+@ and the scenes learn about it before the preset goes to the audio processor.
+        hook preset_reset               @ r0 = preset about to be sent
+        push {r0, r1, r2, r3, r4, lr}
+        addr r1, FLAGS
+        movs r2, #0
+        str r2, [r1]
+        mov r1, r5                      @ r5 = preset number
+        bl scene_loaded
+        pop {r0, r1, r2, r3, r4, lr}
         jump 0x000213A9                 @ the replaced call goes on
+
+@ ----------------------------------------------------------------- scenes ----
+        hook fs_entry                   @ start of FS_Process (0xD3B4): r0 = key message
+        push {r0, r1, r4, lr}
+        bl scene_footswitch
+        mov r12, r0
+        pop {r0, r1, r4, lr}
+        cmp.w r12, #0
+        beq 1f
+        movs r0, #0
+        bx lr
+1:      push.w {r4, r5, r6, r7, r8, lr} @ replaced instruction
+        jump 0x0000D3B9
+
+        hook save_entry                 @ start of SavePara (0x26234): r0 = preset number
+        push {r0, r1, r2, r3, r4, lr}
+        bl scene_saving
+        pop {r0, r1, r2, r3, r4, lr}
+        push.w {r4, r5, r6, r7, r8, r9, r10, r11, r12, lr}   @ replaced instruction
+        jump 0x00026239
+
+        hook led_entry                  @ LED routine, normal screens (0x1968A)
+        bl scene_leds
+        cmp r0, #0
+        beq 1f
+        jump 0x00019755                 @ end of the routine
+1:      addr r4, 0x20009700             @ replaced instructions
+        ldrh r0, [r5]
+        jump 0x0001968F
+
+        hook home_entry                 @ start of the home screen callback (0x46928)
+        push {r0, r1, r4, lr}
+        bl scene_home                   @ r0 = message
+        mov r12, r0
+        pop {r0, r1, r4, lr}
+        cmp.w r12, #0
+        it ne
+        bxne lr
+        .global home_original           @ falls through; also called from scenes.c
+        .type home_original, %function
+        .thumb_func
+home_original:
+        push.w {r4, r5, r6, r7, r8, r9, r10, r11, lr}        @ replaced instruction
+        jump 0x0004692D
 
         .balign 4

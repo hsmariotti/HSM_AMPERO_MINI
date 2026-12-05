@@ -52,7 +52,7 @@ hardware confirmation.
 * A custom editor for macOS and Linux, and a Linux setup for the official editor,
   were looked into and set aside. Neither is part of this project.
 
-## 4. v1.0, public release
+## 4. First public beta
 
 For publication, HSM STUDIO was **rebuilt directly on Hotone's official V2.2**, so
 that anyone can reproduce it from Hotone's own download:
@@ -68,7 +68,7 @@ that anyone can reproduce it from Hotone's own download:
 * an offline web patcher and a Python build script were written, so that no
   firmware file has to be distributed.
 
-This public build has **not yet been flashed on a real pedal**.
+This beta was published without having been flashed on a real pedal.
 
 ## 5. Last adjustments before the public beta
 
@@ -79,14 +79,30 @@ This public build has **not yet been flashed on a real pedal**.
 * on the author's private build (not part of this release), each scene got the
   colour of its footswitch LED and the interface follows the current scene.
 
-SHA-256 of `HSM_AMPERO_MINI_v1.0.bin`:
+SHA-256 of that beta's `HSM_AMPERO_MINI_v1.0.bin`:
 `b5850f855a1e675618449383becdefdbff4d0cb7bab8fb06d1d463f9f0552f73`
 
-An earlier upload of v1.0 produced `47189302…`; it differs only in the boxes
+An earlier upload of the beta produced `47189302…`; it differs only in the boxes
 around the quick access parameters.
 
 ## 6. Downloads paused
 
 * HSM STUDIO will always come with scenes, so the earlier beta without them was
   withdrawn;
-* the project's own scene system is being written on Hotone's official V2.2.
+* downloads stayed paused while the project's own scene system was written.
+
+## 7. Our own scenes
+
+* The scenes were written from scratch on Hotone's official V2.2, from the behaviour
+  wanted on stage. No code from any other mod is used.
+* Each scene got its own parameter values, a menu to name, colour, copy and clear
+  it, the footswitches, the LEDs and the colour of the whole interface.
+* One test build **froze the real pedal** when leaving the home screen: our code
+  kept using the window after it had been deleted. Power cycling recovered the
+  pedal. The error was fixed, and the emulator now changes screens by touching the
+  buttons, as a player does, which reproduces that failure.
+* After a few rounds on the names and on what the screen shows on each scene, the
+  author flashed the final build and approved it as **v1.0**.
+
+SHA-256 of `HSM_AMPERO_MINI_v1.0.bin`:
+`9b4f0a339cffbb0116c23ebdf10ebaac4b422f240fc243c3614516d0038eba9b`

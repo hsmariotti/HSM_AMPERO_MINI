@@ -14,10 +14,10 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SOURCES = ("hsm.s", "hsm.c")
+SOURCES = ("hsm.s", "hsm.c", "scenes.c")
 OUTPUT = os.path.join(HERE, "hsm_bin.py")
 BASE = 0x80095000                      # free SDRAM, after the boot animation
-LIMIT = 0x80097000                     # from here to 0x8009F000: build.py's tables
+LIMIT = 0x80099000                     # from here to 0x8009F000: build.py's tables
 
 TARGET = ["--target=thumbv7em-none-eabi", "-mcpu=cortex-m7", "-mthumb"]
 CFLAGS = ["-Os", "-std=c11", "-ffreestanding", "-fno-builtin", "-fno-pic",
@@ -155,7 +155,7 @@ def main():
     code, symbols = link(objects)
     code += bytes(-len(code) % 4)
     assert BASE + len(code) <= LIMIT, "code too large: %d bytes" % len(code)
-    lines = ["# Written by assemble.py from hsm.s and hsm.c. Do not edit.",
+    lines = ["# Written by assemble.py from hsm.s, hsm.c and scenes.c. Do not edit.",
              'SOURCE_SHA256 = "%s"' % source_digest(),
              "BASE = 0x%08X" % BASE,
              "CODE = bytes.fromhex("]

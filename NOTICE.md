@@ -20,8 +20,8 @@ It is **unofficial: not endorsed and not supported by Hotone**.
 ## Changes made to the official V2.2
 
 All of them are described in [CHANGES.md](CHANGES.md) and, address by address, in
-[TECHNICAL.md](TECHNICAL.md). Their source is in `firmware/`: `theme.py`,
-`hsm.c`, `hsm.s` and the boot animation sources.
+[TECHNICAL.md](TECHNICAL.md). Their source is in `firmware/`: `scenes.c`,
+`theme.py`, `hsm.c`, `hsm.s` and the boot animation sources.
 
 This repository distributes no Hotone firmware file.
 

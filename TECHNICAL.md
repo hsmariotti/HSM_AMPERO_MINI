@@ -4,9 +4,6 @@ Everything here refers to the official Ampero Mini **V2.2** `.bin` (SHA-256
 `2928e3ca…6f7c`). The addresses are meaningless for any other file.
 `firmware/build.py` checks the input and the original bytes of every patch.
 
-> The builder (`build.py` and `patcher.html`) is withdrawn while the version with
-> scenes is being developed; these notes describe the sources that remain.
-
 ## The update file
 
 | Offset | Content |
@@ -22,7 +19,7 @@ data.
 
 ## Room for the new code
 
-* The program (0x4C324 bytes) has no free space. It is extended by **0x80 bytes**;
+* The program (0x4C324 bytes) has no free space. It is extended by **0xC0 bytes**;
   lengths, offsets and the checksum are updated. The new bytes hold 8-byte long
   jumps (`ldr.w pc, [pc]` + address), reachable with an ordinary branch.
 * Hotone's boot animation (608,828 bytes at `0x8008F7F4`) is replaced by ours
@@ -30,8 +27,8 @@ data.
 
 | Address | Content |
 |---|---|
-| `0x80095000` | code compiled from `hsm.c` and `hsm.s` |
-| `0x80097000` | theme tables and pictures |
+| `0x80095000` | code compiled from `hsm.c`, `hsm.s` and `scenes.c` |
+| `0x80099000` | theme tables and pictures, including the scene palettes |
 | `0x8009F000` | the CTRL 2 and CTRL 3 states |
 | `0x8009F800` | the name shown on the About screen |
 
@@ -48,7 +45,16 @@ data.
 | `0x45E7E` | `>` button | `hook_next` |
 | `0x1763A` | drawing of the EXP/FS tab (AMP mode) | `hook_exp` |
 | `0x45F72`, `0x45F26` | drag and tap on a row | `hook_drag`, `hook_tap` |
-| `0x22E9C` | preset load: CTRL 2 / 3 off | `preset_reset` |
+| `0x22E9C` | preset load: CTRL 2 / 3 off, scenes loaded | `preset_reset` |
+| `0xD3B4` | footswitch events: scenes | `fs_entry` |
+| `0x26234` | saving a preset | `save_entry` |
+| `0x1968A` | LED routine: scene colour | `led_entry` |
+| `0x46928` | home screen messages: scene buttons, menu, display | `home_entry` |
+| `0x80000018` | periodic routine of the home screen: long press, menu | `scene_tick` |
+| `0x1F562`, `0x1F64E`, `0x1F69A`, `0x1F6B0`, `0x47146` | preset number and name on the home screen | `scene_preset_shown` |
+| `0x20DA2` | a preset imported by Ampero Editor starts without scenes | `scene_import_load` |
+| `0x22DB2` | an empty slot starts without scenes | `scene_default` |
+| `0x8000073A` | preset name bar: 564 to 422 pixels, room for **+ SCENE** | |
 | `0x27838`, `0x16D2A` | jack modes 3 and 4 accepted | |
 | `0x1768A`, `0x17290` | MODE bar with four positions; `>` on I/O page 1 | |
 | `0x13A14`, `0x13A24`, `0x2727C`, `0x272DC` | new home of the CTRL 2 / 3 states | |
@@ -59,6 +65,21 @@ data.
 The theme patches (colour table with an eighth row, keyboard keys, settings check,
 Display field, background painting, lower fields of the home screen) are in
 `firmware/theme.py`.
+
+## Scenes (`firmware/scenes.c`)
+
+| Where | What |
+|---|---|
+| inside the preset, offset `0x154` (26 bytes) | which scenes exist, block on/off, names, colours, checksum. These are the parameter rows of drums, looper and tuner, which have no parameters |
+| flash `0x786000` + preset number × `0x1000` | parameter values of scenes 2 to 4 of each user preset (886 bytes), paired with the record by a stamp and a checksum |
+
+* The preset written by SAVE is always BASE. If the values sector does not match its
+  preset, only on/off, names and colours are used.
+* The scene menu is a child window of the home screen. The home window handle is
+  only kept from paint and touch messages: after `WM_DELETE` the window still
+  receives notices from its children.
+* With the HSM theme, `theme.py` writes one palette per scene colour and `scenes.c`
+  copies the one of the current scene over the theme's colours.
 
 ## Global settings
 
@@ -71,7 +92,7 @@ Display field, background painting, lower fields of the home screen) are in
 
 | Change | Then run | Needs |
 |---|---|---|
-| `hsm.c`, `hsm.s` | `python3 firmware/assemble.py` | a `clang` with ARM support (Xcode's works) |
+| `hsm.c`, `hsm.s`, `scenes.c` | `python3 firmware/assemble.py` | a `clang` with ARM support (Xcode's works) |
 | `VERSION`, logo | `python3 firmware/make_boot_gif.py` | macOS `sips`, ImageMagick, Ubuntu Bold (or `FONT=…`) |
 | anything | `python3 firmware/build.py <official file>` | Python 3 |
 | after building | `python3 tools/make_patcher.py <official file>` | Python 3 |
