@@ -6,12 +6,16 @@
 Mini**, built directly from Hotone's official **V2.2** firmware. Made by a musician
 for other musicians, to unlock a few more tools in a great little pedal: a new
 screen theme, an amp footswitch mode, global tap tempo, global EQ and new LEDs.
+A second [version with scenes](#version-with-scenes) is built from your own
+Dubshift 1.2 file.
 
 ![HSM theme home screen on the Ampero Mini](images/screens/home-hsm.png)
 
 > [!WARNING]
-> **Public beta. This exact build has been verified only in an emulator: it has not
-> been flashed on a real pedal yet.** Flashing modified firmware may make your pedal
+> **Public beta. The build made from Hotone's official firmware has been verified
+> only in an emulator: it has not been flashed on a real pedal yet.** The version
+> with scenes is based on the one on the author's pedal; its latest visual change
+> has only been checked in an emulator. Flashing modified firmware may make your pedal
 > misbehave, lose data or fail to start, and may void your warranty. If you are not
 > comfortable being among the first to try it, wait for hardware reports in
 > [Issues](https://github.com/hsmariotti/HSM_AMPERO_MINI/issues).
@@ -125,18 +129,20 @@ switching), and turns each press into one click of an external footswitch.
 The CTRL 2 and CTRL 3 states no longer share memory with the global EQ, and go back
 to off every time a preset is loaded.
 
-## On the author's own pedal: scene colours (not in this download)
+## Version with scenes
 
 > [!NOTE]
-> **The features in this section are not part of HSM STUDIO v1.0 as published
-> here.** Scenes do not exist in Hotone's V2.2. The scene system is the work of the
-> [Dubshift](https://dubshift.dev/patch) custom firmware, on which the author's
-> private build is based. None of Dubshift's code is in this repository or in the
-> firmware it produces, and that private build is not distributed here.
+> **This version is built at [hsmdesign.tech/studio](https://hsmdesign.tech/studio/#build),
+> not with the files in this repository.** Scenes do not exist in Hotone's V2.2. The
+> scene system is the work of the [Dubshift](https://dubshift.dev/patch) custom
+> firmware: you build Dubshift yourself from Hotone's official file, and the website
+> applies the HSM STUDIO changes to it. None of Dubshift's code is in this repository.
 
-On that private build, HSM Studio gave each scene the colour of its footswitch LED,
-and **the whole interface changes colour with the current scene**, so one look at
-the floor tells you where you are on stage.
+It has the HSM STUDIO features listed above on top of Dubshift's scenes, LFOs, XY
+pad, user drum patterns and Loop Sync. Each scene has the colour of its footswitch
+LED, and **the whole interface changes colour with the current scene**, so one look
+at the floor tells you where you are on stage. One difference in the menus: here the
+global EQ is on **GLOBAL › I/O, pages 3 to 5**.
 
 | BASE: cyan | SCENE 2: yellow |
 |---|---|
@@ -149,7 +155,29 @@ preset it shows just its name:
 
 ![Preset with only the BASE scene](images/author-pedal/scene-only-base.png)
 
-## What stays stock
+### How to build it
+
+1. Download the official **Ampero Mini V2.2** firmware from Hotone's website.
+2. Load it at [dubshift.dev/patch](https://dubshift.dev/patch), keep every option
+   selected and save the **Dubshift 1.2** file.
+3. Drop that file on the builder at
+   [hsmdesign.tech/studio](https://hsmdesign.tech/studio/#build).
+4. Save `HSM_AMPERO_MINI_v1.0_SCENES.bin`, then follow [Back up](#3-back-up) and
+   [Flash](#4-flash) below, choosing this file.
+
+| File | SHA-256 |
+|---|---|
+| Dubshift 1.2 file (every option selected) | `265d8f93714ccc595aa04e102083fd3984c36e56b9ee32f4f9dee5f40f2ef2e3` |
+| `HSM_AMPERO_MINI_v1.0_SCENES.bin` (result) | `38c4f4e1ccc4b5ebf31a19c85ac0fc94b7af012cb3a41d10916bf334f013d55f` |
+
+> [!IMPORTANT]
+> **The ten effects that Dubshift adds are not in this version** (Hyper Fuzz,
+> Opto 2A, Synth, Sustainer, Granular, Freezer, Pitch Parrot, Uni-Vibe, Tape Echo,
+> Shimmer+). If a preset uses one of them, change that effect on the pedal and save
+> before you back up and flash, or Ampero Editor may close. Scenes are not included in the
+> editor's backup, so note them down. Dubshift calls itself alpha software.
+
+## What stays stock (build from the official firmware)
 
 Effects, amp models, Sound Clone and IR slots, presets, looper, drums, tuner and
 MIDI are Hotone's. The audio processor firmware and resource data are identical to
@@ -158,7 +186,8 @@ V2.2, byte for byte. **The regular Ampero Editor works without any change.**
 ## Install
 
 This repository contains **no firmware file**. You build it from your own copy of
-Hotone's official download.
+Hotone's official download. These steps build the version without scenes; for the
+other one see [Version with scenes](#version-with-scenes).
 
 ### 1. Get the official firmware
 Download the **Ampero Mini V2.2** firmware from Hotone's website.
@@ -215,9 +244,11 @@ firmware.
   mode, tap tempo, global EQ screens and limits, and the theme. The screens above
   come from the same emulator. Hardware and the audio processor are simulated, so
   this does not replace a real test.
-* **Real pedal:** **not yet for this build.** Private builds with the same ideas run
-  on the author's pedal, where the boot animation and the theme were seen; AMP mode,
-  global tap tempo and global EQ are still waiting for hardware confirmation.
+* **Real pedal:** **not yet for the build from the official firmware.** The version
+  with scenes is based on the one on the author's pedal, where the boot animation and
+  the theme were seen; its latest visual change has only been checked in the
+  emulator. AMP mode, global tap tempo and global EQ are still waiting for hardware
+  confirmation.
 
 **Beta testers are welcome:** if you flash it, please tell how it went in the
 repository's [Issues](https://github.com/hsmariotti/HSM_AMPERO_MINI/issues).
