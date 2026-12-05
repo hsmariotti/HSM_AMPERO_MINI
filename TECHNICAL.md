@@ -4,6 +4,9 @@ Everything here refers to the official Ampero Mini **V2.2** `.bin` (SHA-256
 `2928e3ca…6f7c`). The addresses are meaningless for any other file.
 `firmware/build.py` checks the input and the original bytes of every patch.
 
+> The builder (`build.py` and `patcher.html`) is withdrawn while the version with
+> scenes is being developed; these notes describe the sources that remain.
+
 ## The update file
 
 | Offset | Content |
