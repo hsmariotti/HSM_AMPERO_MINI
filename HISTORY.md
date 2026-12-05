@@ -84,3 +84,9 @@ SHA-256 of `HSM_AMPERO_MINI_v1.0.bin`:
 
 An earlier upload of v1.0 produced `47189302…`; it differs only in the boxes
 around the quick access parameters.
+
+## 6. Downloads paused
+
+* HSM STUDIO will always come with scenes, so the earlier beta without them was
+  withdrawn;
+* the project's own scene system is being written on Hotone's official V2.2.
