@@ -1,4 +1,6 @@
-# HSM_AMPERO_MINI
+# Hotone Ampero Mini custom firmware: HSM STUDIO
+
+**[Build the firmware in your browser and read the update guide at hsmdesign.tech/studio](https://hsmdesign.tech/studio/)**
 
 **HSM STUDIO v1.0** is an unofficial custom firmware for the **Hotone Ampero Mini**,
 built directly from Hotone's official **V2.2** firmware. It is free, made by a
