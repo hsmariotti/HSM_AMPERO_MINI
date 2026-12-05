@@ -34,9 +34,10 @@ An eighth theme in **GLOBAL › Display**, after Hotone's seven.
   A full table of 32 interface colours.
 * Switched on once, at the first boot of this firmware (and again after a factory
   reset). After that, the theme you choose is kept.
-* **Home screen:** the lower fields (preset slider row and the three quick access
-  parameters) are drawn like the CTRL/EXP, DRUM, GLOBAL and EDIT buttons: dark gold,
-  rounded corners, yellow border, white text.
+* **Home screen:** the preset slider row is drawn like the CTRL/EXP, DRUM, GLOBAL
+  and EDIT buttons: dark gold, rounded corners, yellow border, white text. The three
+  quick access parameters have no box of their own: only the value bar has a
+  background and a border.
 * **Preset slider:** gold thumb, a little smaller, so that the border stays visible.
 * **Value bars on every screen:** dark gold fill (`#8a6a14`), navy background and
   yellow frame, so the white values stay readable.
@@ -47,9 +48,13 @@ An eighth theme in **GLOBAL › Display**, after Hotone's seven.
 * **Rename keyboard:** its own set of navy and gold keys.
 * Hotone's seven themes are left exactly as they were.
 
-![HSM theme, approximate emulator rendering](images/home_theme_preview.png)
+| Hotone V2.2 | HSM STUDIO |
+|---|---|
+| ![Home screen, Hotone V2.2](images/screens/home-official.png) | ![Home screen, HSM theme](images/screens/home-hsm.png) |
+| ![EDIT screen, HSM theme](images/screens/edit-hsm.png) | ![Rename keyboard, HSM theme](images/screens/rename-keyboard.png) |
 
-*Approximate rendering made on a computer; fonts and details differ on the pedal.*
+*Screens drawn by the firmware itself in a computer emulator, with a demo preset;
+not photographs.*
 
 ## 2. Boot animation and name
 
@@ -60,6 +65,8 @@ An eighth theme in **GLOBAL › Display**, after Hotone's seven.
   official firmware.
 
 ![HSM Studio boot animation](images/boot.gif)
+
+![About screen showing HSM STUDIO v1.0](images/screens/about.png)
 
 ## 3. Footswitch LEDs
 
@@ -102,6 +109,8 @@ They do not fit Hotone's momentary footswitch modes. AMP mode makes them work.
 * Ampero Editor shows AMP mode as "Single FS". Choosing a jack mode in the editor
   leaves AMP mode.
 
+![AMP mode in GLOBAL, EXP/FS](images/screens/amp-mode.png)
+
 ## 5. Global tap tempo
 
 **GLOBAL › Display › page 2 › TAP TEMPO: PRESET or GLOBAL.** The default is PRESET,
@@ -116,6 +125,8 @@ In **GLOBAL** there is a single tempo:
 * if you save a preset while in GLOBAL, the global tempo is stored in that preset;
 * it covers 40 to 250 BPM (1500 to 240 ms);
 * a factory reset returns to PRESET.
+
+![TAP TEMPO set to GLOBAL](images/screens/tap-global.png)
 
 ## 6. Global EQ
 
@@ -140,6 +151,10 @@ Touch the sides of a row to step the value, or drag its bar.
 * Stored values that are out of range are replaced by the defaults before the EQ can
   be switched on.
 * The first time, try it at **low volume**.
+
+| Page 2 | Page 3 | Page 4 |
+|---|---|---|
+| ![Global EQ, page 2](images/screens/global-eq-1.png) | ![Global EQ, page 3](images/screens/global-eq-2.png) | ![Global EQ, page 4](images/screens/global-eq-3.png) |
 
 > [!IMPORTANT]
 > **Set GLOBAL EQ to OFF before flashing any other firmware, including Hotone's.**
@@ -175,8 +190,9 @@ any modification.**
 
 * **Verified in an emulator:** package layout and every changed byte, LEDs, AMP
   mode, global tap tempo, global EQ screens and limits, and the theme, compared with
-  the official V2.2 (more than 20,000 automated checks). Drawing, hardware and the
-  audio processor are simulated.
+  the official V2.2 (more than 20,000 automated checks). The screens on this page
+  are drawn by the firmware in the same emulator. Hardware and the audio processor
+  are simulated.
 * **Not yet verified on a real pedal:** this exact build. In particular, nobody has
   confirmed yet that Hotone's updater accepts the slightly larger file, how AMP
   mode behaves with a real footswitch, global tap tempo, the sound of the global EQ,

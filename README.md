@@ -2,16 +2,19 @@
 
 **[Build the firmware in your browser and read the update guide at hsmdesign.tech/studio](https://hsmdesign.tech/studio/)**
 
-**HSM STUDIO v1.0** is an unofficial custom firmware for the **Hotone Ampero Mini**,
-built directly from Hotone's official **V2.2** firmware. It is free, made by a
-musician for other musicians, to unlock a few more tools in a great little pedal.
+**HSM STUDIO v1.0** is a free, unofficial custom firmware for the **Hotone Ampero
+Mini**, built directly from Hotone's official **V2.2** firmware. Made by a musician
+for other musicians, to unlock a few more tools in a great little pedal: a new
+screen theme, an amp footswitch mode, global tap tempo, global EQ and new LEDs.
 
-![HSM Studio boot animation](images/boot.gif)
+![HSM theme home screen on the Ampero Mini](images/screens/home-hsm.png)
 
 > [!WARNING]
-> **Experimental.** This exact build has been verified only in an emulator. **It has
-> not been flashed on a real pedal yet.** Flashing modified firmware may make your
-> pedal misbehave, lose data or fail to start, and may void your warranty.
+> **Public beta. This exact build has been verified only in an emulator: it has not
+> been flashed on a real pedal yet.** Flashing modified firmware may make your pedal
+> misbehave, lose data or fail to start, and may void your warranty. If you are not
+> comfortable being among the first to try it, wait for hardware reports in
+> [Issues](https://github.com/hsmariotti/HSM_AMPERO_MINI/issues).
 
 > [!CAUTION]
 > **Disclaimer: you update your pedal entirely at your own risk.** HSM Studio and
@@ -38,38 +41,45 @@ This project is **not affiliated with, endorsed by or supported by Hotone**.
 **Every change in full detail, with all settings, ranges and defaults:
 [CHANGES.md](CHANGES.md).**
 
-## What it adds
+## What each new feature does
 
-### "HSM" screen theme
-A new colour in **GLOBAL › Display**, after Hotone's own: navy background
-(`#111722`) and yellow highlights (`#fcb712`). The lower fields of the home screen
-(preset slider and quick access parameters) are styled like the CTRL/EXP, DRUM,
-GLOBAL and EDIT buttons, so the white text stays readable. Value bars, rename
-keyboard keys and dark picture backgrounds follow the theme. It is switched on
-once at the first boot; after that your choice is kept. Hotone's themes are not
-changed.
+*About the pictures: every screen below was drawn by the firmware itself, running
+in a computer emulator with a demo preset. They are not photographs; colours on the
+pedal's LCD can look a little different.*
 
-![HSM theme, approximate emulator rendering](images/home_theme_preview.png)
+### 1. "HSM" screen theme
 
-*Approximate rendering made on a computer; fonts and details differ on the pedal.*
+A new colour in **GLOBAL › Display**, after Hotone's own seven: navy background
+(`#111722`) and yellow highlights (`#fcb712`), made to be read at a glance. The
+preset row is drawn like the top buttons, and the three quick access parameters are
+clean: only their value bar has a background and a border. It is switched on once at
+the first boot; after that your choice is kept. Hotone's themes are not changed.
 
-### Boot animation and name
-HSM Studio boot animation. **GLOBAL › About** shows `HSM STUDIO v1.0`. Ampero
-Editor still sees firmware 2.2.
+| Hotone V2.2 | HSM STUDIO |
+|---|---|
+| ![Home screen, Hotone V2.2](images/screens/home-official.png) | ![Home screen, HSM theme](images/screens/home-hsm.png) |
 
-### Footswitch LEDs
+The theme follows you through the whole pedal:
 
-| Situation | Hotone V2.2 | HSM STUDIO |
-|---|---|---|
-| Normal footswitch role (home screen, tuner, drums) | cyan | **white** |
-| CTRL layer on FS1 (hold FS1), CTRL off | green | **red, steady** |
-| CTRL layer on FS1, CTRL on | red, steady | **red, flashing at the tap tempo** |
-| TAP layer on FS2 (hold FS2) | blue, flashing | unchanged |
+| Effect chain (EDIT) | GLOBAL menu |
+|---|---|
+| ![EDIT screen, HSM theme](images/screens/edit-hsm.png) | ![GLOBAL menu, HSM theme](images/screens/global-menu.png) |
+| **Rename keyboard** | **Drum machine** |
+| ![Rename keyboard, HSM theme](images/screens/rename-keyboard.png) | ![Drum screen, HSM theme](images/screens/drum.png) |
+| **CTRL / EXP** | **Screen lock** |
+| ![CTRL/EXP screen, HSM theme](images/screens/ctrl-exp.png) | ![Locked screen, HSM theme](images/screens/lock.png) |
 
-### AMP mode for a latching amp footswitch
+Choose it in **GLOBAL › Display › COLOR: HSM**.
+
+![Theme selection in GLOBAL, Display](images/screens/display-theme.png)
+
+### 2. AMP mode for a latching amp footswitch
+
 **GLOBAL › EXP/FS › MODE = AMP** lets the EXP/FS jack take a simple one button
 **latching** amp footswitch with a TS plug (the kind sold for amp channel
-switching).
+switching), and turns each press into one click of an external footswitch.
+
+![AMP mode in GLOBAL, EXP/FS](images/screens/amp-mode.png)
 
 | Field | Meaning |
 |---|---|
@@ -84,16 +94,26 @@ switching).
 * Ampero Editor shows this mode as "Single FS". Choosing a mode in the editor
   leaves AMP mode.
 
-### Global tap tempo
+### 3. Global tap tempo
+
 **GLOBAL › Display › page 2 › TAP TEMPO: PRESET or GLOBAL** (default PRESET, the
 stock behaviour). In GLOBAL there is a single tempo: it survives preset changes and
 power cycles, and tap, screen, MIDI and editor change it, while loading, importing
 or restoring presets does not. If you save a preset while in GLOBAL, the global
 tempo is stored in it.
 
-### Global EQ
+![TAP TEMPO set to GLOBAL](images/screens/tap-global.png)
+
+### 4. Global EQ
+
 V2.2 already processes a global EQ, but the Mini has no screen for it. Here it gets
-one, in **GLOBAL › I/O, pages 2 to 4** (use **>**). It is **off** by default.
+one, in **GLOBAL › I/O, pages 2 to 4** (use **>**), to fit your sound to the room or
+the PA without editing every preset. It is **off** by default; the values below are
+only an example.
+
+| Page 2: switch and low | Page 3: mid | Page 4: high and volume |
+|---|---|---|
+| ![Global EQ, page 2](images/screens/global-eq-1.png) | ![Global EQ, page 3](images/screens/global-eq-2.png) | ![Global EQ, page 4](images/screens/global-eq-3.png) |
 
 | Page | Fields | Range |
 |---|---|---|
@@ -108,9 +128,52 @@ at **low volume** the first time.
 > **Set GLOBAL EQ to OFF before flashing any other firmware, including Hotone's.**
 > Firmware without these screens cannot switch it off.
 
-### A small fix
+### 5. New footswitch LEDs
+
+| Situation | Hotone V2.2 | HSM STUDIO |
+|---|---|---|
+| Normal footswitch role (home screen, tuner, drums) | 🔵 cyan | ⚪ **white** |
+| CTRL layer on FS1 (hold FS1), CTRL off | 🟢 green | 🔴 **red, steady** |
+| CTRL layer on FS1, CTRL on | 🔴 red, steady | 🔴 **red, flashing at the tap tempo** |
+| TAP layer on FS2 (hold FS2) | 🔵 blue, flashing | unchanged |
+
+### 6. Boot animation and name
+
+HSM Studio boot animation, and **GLOBAL › About** shows `HSM STUDIO v1.0`. Ampero
+Editor still sees firmware 2.2.
+
+| Boot animation | About |
+|---|---|
+| ![HSM Studio boot animation](images/boot.gif) | ![About screen showing HSM STUDIO v1.0](images/screens/about.png) |
+
+### 7. A small fix
+
 The CTRL 2 and CTRL 3 states no longer share memory with the global EQ, and go back
 to off every time a preset is loaded.
+
+## On the author's own pedal: scene colours (not in this download)
+
+> [!NOTE]
+> **The features in this section are not part of HSM STUDIO v1.0 as published
+> here.** Scenes do not exist in Hotone's V2.2. The scene system is the work of the
+> [Dubshift](https://dubshift.dev/patch) custom firmware, on which the author's
+> private build is based. None of Dubshift's code is in this repository or in the
+> firmware it produces, and that private build is not distributed here.
+
+On that private build, HSM Studio gave each scene the colour of its footswitch LED,
+and **the whole interface changes colour with the current scene**, so one look at
+the floor tells you where you are on stage.
+
+| BASE: cyan | SCENE 2: yellow |
+|---|---|
+| ![Scene BASE in cyan](images/author-pedal/scene-base.png) | ![Scene 2 in yellow](images/author-pedal/scene-2.png) |
+| **SCENE 3: red** | **SCENE 4: purple** |
+| ![Scene 3 in red](images/author-pedal/scene-3.png) | ![Scene 4 in purple](images/author-pedal/scene-4.png) |
+
+Unused scenes stay dark and without border, and when BASE is the only scene of a
+preset it shows just its name:
+
+![Preset with only the BASE scene](images/author-pedal/scene-only-base.png)
 
 ## What stays stock
 
@@ -129,7 +192,7 @@ Download the **Ampero Mini V2.2** firmware from Hotone's website.
 | File | SHA-256 |
 |---|---|
 | Official `Ampero Mini_firmware_V2.2.bin` | `2928e3ca297cce1759944418cb91ce73a936a6b35032219086b652c3708c6f7c` |
-| `HSM_AMPERO_MINI_v1.0.bin` (result) | `471893024b0b2bc1ada6cbb5922217f8dcd983543e3f94befee9c2ec66eca5ac` |
+| `HSM_AMPERO_MINI_v1.0.bin` (result) | `b5850f855a1e675618449383becdefdbff4d0cb7bab8fb06d1d463f9f0552f73` |
 
 ### 2. Build HSM STUDIO
 
@@ -175,13 +238,15 @@ firmware.
 
 * **Emulator:** the generated firmware's own routines were run on a computer and
   compared with the official V2.2: package layout and every changed byte, LEDs, AMP
-  mode, tap tempo, global EQ screens and limits, and the theme. Drawing, hardware
-  and the audio processor are simulated, so this does not replace a real test.
-* **Real pedal:** not yet for this build. Earlier private builds of the same ideas
-  ran on the author's pedal, where the boot animation and the theme were seen; AMP
-  mode, global tap tempo and global EQ are still waiting for hardware confirmation.
+  mode, tap tempo, global EQ screens and limits, and the theme. The screens above
+  come from the same emulator. Hardware and the audio processor are simulated, so
+  this does not replace a real test.
+* **Real pedal:** **not yet for this build.** Private builds with the same ideas run
+  on the author's pedal, where the boot animation and the theme were seen; AMP mode,
+  global tap tempo and global EQ are still waiting for hardware confirmation.
 
-Reports are welcome in the repository's **Issues**.
+**Beta testers are welcome:** if you flash it, please tell how it went in the
+repository's [Issues](https://github.com/hsmariotti/HSM_AMPERO_MINI/issues).
 
 ## More
 

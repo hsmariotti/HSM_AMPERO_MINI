@@ -70,5 +70,17 @@ that anyone can reproduce it from Hotone's own download:
 
 This public build has **not yet been flashed on a real pedal**.
 
+## 5. Last adjustments before the public beta
+
+* the three quick access parameters of the home screen lost their boxes: only the
+  value bar keeps a background and a border;
+* the emulator learned to run the pedal's whole graphics library, so the screens in
+  this repository are drawn by the firmware itself;
+* on the author's private build (not part of this release), each scene got the
+  colour of its footswitch LED and the interface follows the current scene.
+
 SHA-256 of `HSM_AMPERO_MINI_v1.0.bin`:
-`471893024b0b2bc1ada6cbb5922217f8dcd983543e3f94befee9c2ec66eca5ac`
+`b5850f855a1e675618449383becdefdbff4d0cb7bab8fb06d1d463f9f0552f73`
+
+An earlier upload of v1.0 produced `47189302…`; it differs only in the boxes
+around the quick access parameters.

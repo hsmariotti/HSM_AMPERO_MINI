@@ -619,10 +619,10 @@ void theme_images(void)
 
 /* ------------------------------------ lower fields of the home screen ------ */
 
-/* In the HSM theme the lower fields of the home screen (preset slider and the
- * three quick access parameters) are drawn like the top buttons: dark gold,
- * rounded corners, 3 pixel yellow border and white text. Other themes are
- * left as they were. */
+/* In the HSM theme the preset slider row of the home screen is drawn like the
+ * top buttons: dark gold, rounded corners, 3 pixel yellow border and white text.
+ * The three quick access parameters have no box of their own: only their value
+ * bar has a background and a border. Other themes are left as they were. */
 
 #define gui_color       FW(void (*)(u32), 0x000115e2)
 #define gui_pen         FW(void (*)(int), 0x0001183c)
@@ -668,9 +668,6 @@ int theme_home_paint(void)
     outline_round(326, 86, 780, 150, 3);
     outline_round(HOME_RECTS[0][0], HOME_RECTS[0][1], HOME_RECTS[0][2], HOME_RECTS[0][3], 3);
     field(118, 308, 681, 359, fill, edge);         /* preset slider row */
-    for (int i = 2; i < 5; i++)                    /* the three quick access fields */
-        field(HOME_RECTS[i][0], HOME_RECTS[i][1], HOME_RECTS[i][2], HOME_RECTS[i][3],
-              fill, edge);
     gui_pen(2);
     gui_color(user_color(C_FRAME));
     draw_line(170, 98, 170, 138);
