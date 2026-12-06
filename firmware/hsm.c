@@ -1,6 +1,6 @@
 /* HSM STUDIO for the Hotone Ampero Mini: C routines (Thumb-2, run from SDRAM).
  *
- *   - AMP mode in GLOBAL > EXP/FS (latching amp footswitch on the EXP/FS jack);
+ *   - LATCH mode in GLOBAL > EXP/FS (latching amp footswitch on the EXP/FS jack);
  *   - global tap tempo (GLOBAL > Display, page 2);
  *   - global EQ screens on GLOBAL > I/O, pages 2 to 4;
  *   - CTRL on FS1: LED fixed red when off, flashing red at the tap tempo when on;
@@ -48,7 +48,7 @@ typedef unsigned int u32;
 #define SCR_PAGE       SCREEN[3]
 #define SCR_REDRAW     SCREEN[5]
 #define WINDOW         (*(void *volatile *)0x20005ca0)
-#define JACK_MODE      (*(volatile u16 *)0x20008928)             /* 0 EXP, 1, 2, 3 AMP/FS3, 4 AMP/FS4 */
+#define JACK_MODE      (*(volatile u16 *)0x20008928)             /* 0 EXP, 1, 2, 3 LATCH/FS3, 4 LATCH/FS4 */
 #define SYS_TIME       (*(volatile u32 *)0x20008ca4)             /* ms since power on */
 #define SAVE_SOON      (*(volatile u32 *)0x200061a0)             /* 10 = save global settings */
 #define TEMPO_NOW      (*(volatile u16 *)0x20008bf2)             /* tap tempo in use, ms */
@@ -233,7 +233,7 @@ static void draw_eq(int page)
     }
 }
 
-/* -------------------------------------------------------------- AMP mode --- */
+/* ------------------------------------------------------------ LATCH mode --- */
 
 static int amp_function_of(int fs4)
 {
@@ -258,7 +258,7 @@ static void jack_change(int mode)
         jack_set(mode);
 }
 
-/* position on the MODE row: 0 EXP, 1 Single FS, 2 Dual FS, 3 AMP */
+/* position on the MODE row: 0 EXP, 1 Single FS, 2 Dual FS, 3 LATCH */
 static void jack_choose(int position)
 {
     int now = JACK_MODE;
@@ -273,12 +273,12 @@ void ui_draw_amp(int mode)
     int fs4 = mode == JACK_AMP_FS4;
     int function = amp_function_of(fs4);
     arrows("", "");
-    row(0, load_string(0x39), 3, 3, "AMP");
-    row(1, "AMP AS", 1, fs4, fs4 ? "FS4" : "FS3");
+    row(0, load_string(0x39), 3, 3, "LATCH");
+    row(1, "LATCH AS", 1, fs4, fs4 ? "FS4" : "FS3");
     row(2, load_string(fs4 ? 0x37 : 0x33), FS_FUN_LAST, function, load_string(0xa8 + function));
 }
 
-/* Called by the external switch scan while the jack is in AMP mode. A latching
+/* Called by the external switch scan while the jack is in LATCH mode. A latching
  * switch gives "pressed" when the contact closes and "released" when it opens:
  * both count as one click. Returns the event to send, or 0 to ignore. */
 static u32 amp_last;

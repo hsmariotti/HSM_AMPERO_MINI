@@ -22,8 +22,9 @@ behave as Hotone made it.
 | About screen | firmware version V2.2 | **HSM STUDIO v1.0** |
 | Footswitch LEDs, normal role | cyan | **white** |
 | LED of the CTRL layer on FS1 | green off, red on | **red off, red flashing at the tap tempo on** |
-| EXP/FS jack | EXP, Single FS, Dual FS | the same, plus **AMP** (latching amp footswitch) |
+| EXP/FS jack | EXP, Single FS, Dual FS | the same, plus **LATCH** (latching amp footswitch) |
 | Tap tempo | follows each preset | PRESET as before, or **one GLOBAL tempo** |
+| BPM on the home screen | text only | **a button: tap it with your finger as a tap tempo** |
 | Global EQ | processed, but no screen on the Mini | **three pages of controls** |
 | CTRL 2 / CTRL 3 states | share memory with the global EQ | **own memory**, off at every preset load |
 
@@ -45,16 +46,17 @@ Block models, block order, preset volume and tap tempo belong to the whole prese
 
 * A preset without scenes keeps Hotone's display; the preset name bar takes three
   quarters of its row and a **+ SCENE** button takes the rest.
-* With scenes, the bar makes room for four scene buttons. Above them: the preset
-  number and, on BASE, the preset name; on the other scenes, the first three letters
-  of the preset name and the scene's name or **SCENE n**.
+* With scenes, the bar makes room for four scene buttons. Above them, in large
+  letters: on BASE, the preset name; on the other scenes, the first three letters of
+  the preset name and the scene's name or **SCENE n**. The preset number is not shown
+  while scenes are in use, which leaves room for bigger letters.
 * Tap a button to go to a scene, or to create it from the one playing. Hold it for
   the scene menu.
 
 **Scene menu**
 
-* **NAME:** CLEAN, OVDRV, CRNCH, DIST, BMFF, FUZZ, 8FZZ, CHRS, PHSR, FLNGR, TREML,
-  DELY, RVRB, SOLO. Tap the marked name again to remove it.
+* **NAME:** CLEAN, DRIVE, DIST, BGMFF, FUZZ, 8FUZZ, SOLO, 8CTVE, CHRUS, PHASR, FLNGR,
+  TREML, DELAY, RVERB. Tap the marked name again to remove it.
 * **COLOR:** cyan, yellow, red, purple, green, blue, white. Without a choice: BASE
   cyan, scene 2 yellow, scene 3 red, scene 4 purple.
 * **COPY THIS SCENE TO:** blocks and values go to another scene, creating it if
@@ -145,7 +147,7 @@ Touch the sides of a row to step the value, or drag its bar.
 > **Set GLOBAL EQ to OFF before flashing any other firmware, including Hotone's.**
 > Firmware without these screens cannot switch it off.
 
-## 4. Global tap tempo
+## 4. Tap tempo: global, and a BPM button on the screen
 
 **GLOBAL › Display › page 2 › TAP TEMPO: PRESET or GLOBAL.** The default is PRESET,
 which is the stock behaviour.
@@ -162,17 +164,26 @@ In **GLOBAL** there is a single tempo:
 
 ![TAP TEMPO set to GLOBAL](images/screens/tap-global.png)
 
-## 5. AMP mode for a latching amp footswitch - you can use your amp footswitch to activate new features
+**BPM button on the home screen**
+
+* The **BPM** text beside the HOLD button is now a button: touching it is one tap of
+  the tap tempo, exactly as the TAP footswitch does it (the same measuring, limits and
+  restart after a pause, and the global tempo when TAP TEMPO is GLOBAL).
+* It works on the home screen, with or without scenes. While the screen is locked
+  with HOLD it does nothing.
+* A finger that slides over the text still counts as one tap. The layout is the same
+  as before.
+## 5. LATCH mode for a latching amp footswitch - you can use your amp footswitch to activate new features
 
 Many amp channel switches are simple **latching** one button pedals with a TS plug.
-They do not fit Hotone's momentary footswitch modes. AMP mode makes them work.
+They do not fit Hotone's momentary footswitch modes. LATCH mode makes them work.
 
 **GLOBAL › EXP/FS**
 
 | Field | Meaning |
 |---|---|
-| MODE | EXP, Single FS, Dual FS or **AMP** |
-| AMP AS | the pedal acts as external footswitch **FS3** or **FS4** |
+| MODE | EXP, Single FS, Dual FS or **LATCH** |
+| LATCH AS | the pedal acts as external footswitch **FS3** or **FS4** |
 | FS3 TAP / FS4 TAP | the function triggered by each click |
 
 * **Every change of the switch is one click**, whether the contact closes or opens.
@@ -189,10 +200,10 @@ They do not fit Hotone's momentary footswitch modes. AMP mode makes them work.
   as a click.
 * Only the tip contact of the plug is used.
 * The mode is kept after power off.
-* Ampero Editor shows AMP mode as "Single FS". Choosing a jack mode in the editor
-  leaves AMP mode.
+* Ampero Editor shows LATCH mode as "Single FS". Choosing a jack mode in the editor
+  leaves LATCH mode.
 
-![AMP mode in GLOBAL, EXP/FS](images/screens/amp-mode.png)
+![LATCH mode in GLOBAL, EXP/FS](images/screens/amp-mode.png)
 
 ## 6. Fix: CTRL 2 and CTRL 3
 
@@ -207,7 +218,7 @@ at power on and every time a preset is loaded.
 * The main program, which has no free space, is extended by 192 bytes to hold long
   jumps.
 * Hotone's boot animation (about 600 KB) is replaced by a much smaller one (about
-  19 KB). The freed memory holds the new code (about 16 KB) and the theme tables.
+  14 KB). The freed memory holds the new code (about 16 KB) and the theme tables.
 * The **audio processor firmware and the resource data are not touched**: they are
   identical to V2.2, byte for byte.
 
@@ -222,15 +233,15 @@ is used without any modification.**
 
 ## What has been verified, and what has not
 
-* **Verified in an emulator:** scenes, by touching the screen and the footswitches
-  (behaviour, saving and loading, changing screens); and, compared with the official
-  V2.2, package layout and every changed byte, LEDs, AMP mode, global tap tempo,
+* **Verified in an emulator:** scenes and the BPM button, by touching the screen and
+  the footswitches (behaviour, saving and loading, changing screens); and, compared with the official
+  V2.2, package layout and every changed byte, LEDs, LATCH mode, global tap tempo,
   global EQ screens and limits, and the theme (more than 20,000 automated checks).
   The screens on this page are drawn by the firmware in the same emulator. Hardware
   and the audio processor are simulated.
 * **On a real pedal:** the author has flashed this exact build and approved it,
   scenes included.
-* **Still waiting for specific confirmation on a real pedal:** AMP mode with a real
+* **Still waiting for specific confirmation on a real pedal:** LATCH mode with a real
   footswitch, global tap tempo and the sound of the global EQ. Small visual
   imperfections are possible.
 

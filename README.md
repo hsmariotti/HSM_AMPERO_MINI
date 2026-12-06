@@ -5,7 +5,8 @@
 **HSM STUDIO** is a free, unofficial custom firmware for the **Hotone Ampero
 Mini**, built from Hotone's official **V2.2** firmware. Made by a musician for
 other musicians, to unlock a few more tools in a great little pedal: **scenes**, a
-new screen theme, an amp footswitch mode, global tap tempo, global EQ and new LEDs.
+new screen theme, a **LATCH** mode for a latching amp footswitch, global tap tempo with
+a BPM button on the screen, global EQ and new LEDs.
 
 ![HSM STUDIO home screen with four scenes on the Ampero Mini](images/screens/scene-2.png)
 
@@ -38,7 +39,7 @@ python3 firmware/build.py "Ampero Mini_firmware_V2.2.bin"
 | File | SHA-256 |
 |---|---|
 | Official `Ampero Mini_firmware_V2.2.bin` | `2928e3ca297cce1759944418cb91ce73a936a6b35032219086b652c3708c6f7c` |
-| `HSM_AMPERO_MINI_v1.0.bin` | `9b4f0a339cffbb0116c23ebdf10ebaac4b422f240fc243c3614516d0038eba9b` |
+| `HSM_AMPERO_MINI_v1.0.bin` | `27858253758d5c9f205848be00b6498581d46718965dd01607816f6b47fb4536` |
 
 ## Installing
 
@@ -63,8 +64,9 @@ python3 firmware/build.py "Ampero Mini_firmware_V2.2.bin"
 | About screen | firmware version V2.2 | **HSM STUDIO v1.0** |
 | Footswitch LEDs, normal role | cyan | **white** |
 | LED of the CTRL layer on FS1 | green off, red on | **red off, red flashing at the tap tempo on** |
-| EXP/FS jack | EXP, Single FS, Dual FS | the same, plus **AMP** (latching amp footswitch) |
+| EXP/FS jack | EXP, Single FS, Dual FS | the same, plus **LATCH** (latching amp footswitch) |
 | Tap tempo | follows each preset | PRESET as before, or **one GLOBAL tempo** |
+| BPM on the home screen | text only | **a button: tap it with your finger as a tap tempo** |
 | Global EQ | processed, but no screen on the Mini | **three pages of controls** |
 | CTRL 2 / CTRL 3 states | share memory with the global EQ | **own memory**, off at every preset load |
 
@@ -85,13 +87,14 @@ tells you where you are on stage.
 
 | BASE: cyan | Scene 2: yellow |
 |---|---|
-| ![Scene BASE in cyan](images/screens/scene-base.png) | ![Scene 2 in yellow, named CRNCH](images/screens/scene-2.png) |
+| ![Scene BASE in cyan](images/screens/scene-base.png) | ![Scene 2 in yellow, named DRIVE](images/screens/scene-2.png) |
 | **Scene 3: red** | **Scene 4: purple** |
 | ![Scene 3 in red, named SOLO](images/screens/scene-3.png) | ![Scene 4 in purple, without a name](images/screens/scene-4.png) |
 
 On **BASE** the screen shows the preset name. On the other scenes it shows the
 first three letters of the preset name and the scene's name or number, such as
-**MS8 / SOLO** or **MS8 / SCENE 4**.
+**MS8 / SOLO** or **MS8 / SCENE 4**. The preset number is not shown while scenes are
+in use, so the names can be bigger.
 
 ### Creating and using scenes
 
@@ -119,7 +122,7 @@ change something in BASE that a scene never touched, and the scene follows.
 
 | Option | Result |
 |---|---|
-| NAME | CLEAN, OVDRV, CRNCH, DIST, BMFF, FUZZ, 8FZZ, CHRS, PHSR, FLNGR, TREML, DELY, RVRB or SOLO; tap the marked name again to remove it |
+| NAME | CLEAN, DRIVE, DIST, BGMFF, FUZZ, 8FUZZ, SOLO, 8CTVE, CHRUS, PHASR, FLNGR, TREML, DELAY or RVERB; tap the marked name again to remove it |
 | COLOR | cyan, yellow, red, purple, green, blue or white |
 | COPY THIS SCENE TO | copies blocks and values to another scene, creating it if empty |
 | CLEAR SCENE | removes the scene; asks for a second tap. BASE cannot be cleared |
@@ -200,7 +203,7 @@ at **low volume** the first time.
 > **Set GLOBAL EQ to OFF before flashing any other firmware, including Hotone's.**
 > Firmware without these screens cannot switch it off.
 
-### 4. Global tap tempo
+### 4. Tap tempo: global, and a BPM button on the screen
 
 **GLOBAL › Display › page 2 › TAP TEMPO: PRESET or GLOBAL** (default PRESET, the
 stock behaviour). In GLOBAL there is a single tempo: it survives preset changes and
@@ -210,18 +213,23 @@ tempo is stored in it.
 
 ![TAP TEMPO set to GLOBAL](images/screens/tap-global.png)
 
-### 5. AMP mode for a latching amp footswitch - you can use your amp footswitch to activate new features
+**BPM button.** On the home screen, the **BPM** text beside HOLD is now a button: touch
+it with your finger and it counts as one tap of the tap tempo, just like the TAP
+footswitch (and it sets the global tempo when TAP TEMPO is GLOBAL). It works with or
+without scenes, and does nothing while the screen is locked with HOLD. The layout is
+the same as before.
+### 5. LATCH mode for a latching amp footswitch - you can use your amp footswitch to activate new features
 
-**GLOBAL › EXP/FS › MODE = AMP** lets the EXP/FS jack take a simple one button
+**GLOBAL › EXP/FS › MODE = LATCH** lets the EXP/FS jack take a simple one button
 **latching** amp footswitch with a TS plug (the kind sold for amp channel
 switching), and turns each press into one click of an external footswitch.
 
-![AMP mode in GLOBAL, EXP/FS](images/screens/amp-mode.png)
+![LATCH mode in GLOBAL, EXP/FS](images/screens/amp-mode.png)
 
 | Field | Meaning |
 |---|---|
-| MODE | EXP, Single FS, Dual FS or **AMP** |
-| AMP AS | the pedal acts as external footswitch **FS3** or **FS4** |
+| MODE | EXP, Single FS, Dual FS or **LATCH** |
+| LATCH AS | the pedal acts as external footswitch **FS3** or **FS4** |
 | FS3 TAP / FS4 TAP | the function it triggers (the same list as the other modes) |
 
 * Every step is one click, whether the switch closes or opens. There is no "hold".
@@ -229,7 +237,7 @@ switching), and turns each press into one click of an external footswitch.
 * The switch is ignored for the first 3 seconds after power on, and changes less
   than 80 ms apart count as one. Plugging or unplugging may count as a click.
 * Ampero Editor shows this mode as "Single FS". Choosing a mode in the editor
-  leaves AMP mode.
+  leaves LATCH mode.
 
 ### 6. A small fix
 
@@ -262,11 +270,11 @@ official file. This recovery has not been tested with a broken firmware.
 
 * **Emulator:** the firmware's own routines were run on a computer: scenes by
   touching the screen and the footswitches, and everything else compared with the
-  official V2.2 (package layout and every changed byte, LEDs, AMP mode, tap tempo,
+  official V2.2 (package layout and every changed byte, LEDs, LATCH mode, tap tempo, the BPM button,
   global EQ screens and limits, theme). The screens above come from the same
   emulator. Hardware and the audio processor are simulated.
 * **Real pedal:** the author has flashed this exact v1.0 on an Ampero Mini and
-  approved it, scenes included. AMP mode, global tap tempo and global EQ are still
+  approved it, scenes included. LATCH mode, global tap tempo and global EQ are still
   waiting for specific confirmation on hardware.
 
 News and reports: the repository's

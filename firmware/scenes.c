@@ -15,6 +15,8 @@
  *     holding them goes to the previous / next preset.
  *   - Both LEDs, and the yellow of the HSM theme, take the colour of the scene.
  *   - Presets without scenes behave exactly as before.
+ *   - The BPM text of the home screen is a button: each touch is a tap of the tap
+ *     tempo, as the TAP footswitch does it.
  *
  * Where it is kept: on/off, names and colours inside the preset; parameter values
  * in one flash sector per user preset, in an area V2.2 never uses.
@@ -51,7 +53,6 @@ struct touch { int x, y; u8 pressed, layer; };
 #define invalidate     FW(void (*)(void *), 0x0003298c)
 #define dialog_item    FW(void *(*)(void *, int), 0x000322c0)       /* window, widget id */
 #define show_preset    FW(void (*)(void *, int), 0x0001f11c)        /* write it on home */
-#define preset_number  FW(const char *(*)(u32), 0x0001bcd0)         /* "P01-1" */
 #define preset_name    FW(const char *(*)(u32), 0x000138f0)
 #define text_width     FW(int (*)(const char *), 0x0001092c)        /* in the font set */
 #define window_show    FW(void (*)(void *), 0x000331b6)
@@ -61,6 +62,9 @@ struct touch { int x, y; u8 pressed, layer; };
 #define window_delete  FW(void (*)(void *, int), 0x00010050)
 #define home_periodic  FW(u32 (*)(u32, u32, u32, u32), 0x0001f231)
 #define set_led        FW(void (*)(u32, u32, u32), 0x00028204)     /* colours, state, ms */
+#define tap_tempo      FW(void (*)(void), 0x0001f04c)              /* a press of the TAP footswitch */
+#define wm_object      FW(u8 *(*)(void *), 0x0000efcc)             /* window handle to its record */
+#define text_stock     FW(void (*)(struct message *), 0x0002b1ac)  /* callback of the text widgets */
 #define user_color     FW(u32 (*)(int), 0x00028f68)
 #define gui_color      FW(void (*)(u32), 0x000115e2)
 #define gui_pen        FW(void (*)(int), 0x0001183c)
@@ -78,6 +82,7 @@ struct touch { int x, y; u8 pressed, layer; };
 #define TWO_SWITCHES   (*(volatile u8 *)0x20005286)                /* both being pressed */
 #define LED_SEEN       (*(volatile u16 *)0x20006178)               /* LED routine: FS1 role drawn */
 #define LED_NORMAL     (*(volatile u16 *)0x2000615a)               /* 0: draw everything again */
+#define FONT_100       ((const void *)0x801da0b0)
 #define FONT_80        ((const void *)0x80191ab8)
 #define FONT_60        ((const void *)0x801f5ff4)
 #define FONT_42        ((const void *)0x80162934)
@@ -123,6 +128,8 @@ struct touch { int x, y; u8 pressed, layer; };
 #define ID_VALUE_BAR   0x821                     /* first of the three bars below the name */
 #define ID_BIG_TEXT    0x844                     /* the big preset number or name */
 #define ID_NAME_BAR    0x845                     /* the sliding preset name bar */
+#define ID_BPM_TEXT    0x812                     /* "BPM: 120", at 628,98 to 773,137 */
+#define CALLBACK_AT    0x10                      /* the callback inside a window's record */
 #define NAME_ROOM      19u                       /* preset name and its end */
 
 /* ---------------------------------------------------------------- scenes --- */
@@ -159,8 +166,8 @@ _Static_assert(sizeof(struct values) == 886, "sector layout");
 #define RECORD(preset) ((volatile struct record *)((preset) + RECORD_AT))
 
 static const char *const scene_names[NAMES] = {
-    "CLEAN", "OVDRV", "CRNCH", "DIST", "BMFF", "FUZZ", "8FZZ",
-    "CHRS", "PHSR", "FLNGR", "TREML", "DELY", "RVRB", "SOLO",
+    "CLEAN", "DRIVE", "DIST", "BGMFF", "FUZZ", "8FUZZ", "SOLO",
+    "8CTVE", "CHRUS", "PHASR", "FLNGR", "TREML", "DELAY", "RVERB",
 };
 static const char *const scene_titles[SCENES] = {"BASE", "SCENE 2", "SCENE 3", "SCENE 4"};
 
@@ -179,6 +186,7 @@ static struct {                        /* the preset the home screen is showing:
 
 static struct {                        /* finger on the home screen buttons */
     u8 down, held;                     /* held: 1 + the button it started on */
+    u8 bpm;                            /* it started on the BPM text */
     u32 since;
 } finger;
 
@@ -766,7 +774,7 @@ static void panel(int x0, int y0, int x1, int y1, u32 fill, u32 edge, int thick)
 
 /* Without scenes: the stock preset display, then a row with the preset name bar
  * (118 to 539, its width patched by build.py) and "+ SCENE". With scenes: the
- * preset number, "PRESET NAME / SCENE" and four scene buttons. */
+ * "PRESET NAME / SCENE" line, as big as it fits, and four scene buttons. */
 #define VIEW_TOP       158                       /* where the stock big text is */
 #define VIEW_BOTTOM    307
 #define ROW_TOP        308
@@ -776,6 +784,9 @@ static void panel(int x0, int y0, int x1, int y1, u32 fill, u32 edge, int thick)
 #define PLUS_LEFT      542                       /* the last quarter of the row */
 #define BUTTON_WIDTH   138
 #define BUTTON_STEP    142
+#define BPM_LEFT       628                       /* the BPM text, right of the lock button */
+#define BPM_TOP        86
+#define BPM_BOTTOM     152
 
 void home_original(struct message *message);                      /* in hsm.s */
 
@@ -839,11 +850,11 @@ static int width_in(const void *font, const char *s)
     return text_width(s);
 }
 
-/* "P01-1" and below it, on BASE, the preset name; on the other scenes "PRE / CRNCH":
- * the first three letters of the name, then the scene's name or "SCENE n". */
+/* On BASE the preset name; on the other scenes "PRE / DRIVE": the first three
+ * letters of the name, then the scene's name or "SCENE n". As big as fits. */
 static void preset_paint(void)
 {
-    static const void *const fonts[4] = {FONT_80, FONT_60, FONT_42, FONT_34};
+    static const void *const fonts[5] = {FONT_100, FONT_80, FONT_60, FONT_42, FONT_34};
     char line[NAME_ROOM + 4];
     int here = shown.number == (u16)get_preset();
     u32 white = user_color(1);
@@ -853,14 +864,12 @@ static void preset_paint(void)
 
     gui_color(user_color(30));         /* the stock text's background */
     fill_rect(ROW_LEFT, VIEW_TOP, ROW_RIGHT, VIEW_BOTTOM);
-    text(preset_number(shown.number), ROW_LEFT, VIEW_TOP + 4, ROW_RIGHT, VIEW_TOP + 52, CENTRE,
-         FONT_42, SKIN == SKIN_HSM ? GREY_INK : white);
     char *end = copy_name(line, here ? (const volatile char *)PRESET : shown.other);
     if (!here || !scene_current) {     /* BASE, or one being picked: the whole name */
-        u32 k = 3;
+        u32 k = 4;
         while (k && width_in(fonts[k - 1u], line) <= room)
             k--;
-        text(line, ROW_LEFT, VIEW_TOP + 56, ROW_RIGHT, VIEW_BOTTOM - 2, CENTRE, fonts[k], white);
+        text(line, ROW_LEFT, VIEW_TOP, ROW_RIGHT, VIEW_BOTTOM, CENTRE, fonts[k], white);
         return;
     }
     if (end - line > 3)
@@ -872,15 +881,15 @@ static void preset_paint(void)
         append(end, " / ");
     int first, second;
     u32 k = 0;
-    for (;; k++) {                     /* the biggest of the first three that fits */
+    for (;; k++) {                     /* the biggest of the first four that fits */
         first = width_in(fonts[k], line);
         second = text_width(scene_text);
-        if (first + second <= room || k == 2u)
+        if (first + second <= room || k == 3u)
             break;
     }
     int x = (ROW_LEFT + ROW_RIGHT + 1 - first - second) / 2;
-    text(line, x, VIEW_TOP + 56, x + first, VIEW_BOTTOM - 2, LEFT, fonts[k], white);
-    text(scene_text, x + first, VIEW_TOP + 56, x + first + second, VIEW_BOTTOM - 2, LEFT, fonts[k],
+    text(line, x, VIEW_TOP, x + first, VIEW_BOTTOM, LEFT, fonts[k], white);
+    text(scene_text, x + first, VIEW_TOP, x + first + second, VIEW_BOTTOM, LEFT, fonts[k],
          SKIN == SKIN_HSM ? bright[colour_of(scene_current)] : white);
 }
 
@@ -950,6 +959,47 @@ static void button_held(u32 n)
     menu_open(n);
 }
 
+static int on_bpm(const struct touch *t)
+{
+    return t->x >= BPM_LEFT && t->y >= BPM_TOP && t->y <= BPM_BOTTOM;
+}
+
+/* A finger went down on the BPM: one tap of the tempo, however it got here. */
+static void bpm_press(void)
+{
+    if (!finger.bpm && get_state() == STATE_HOME) {
+        finger.bpm = 1;
+        tap_tempo();
+    }
+}
+
+/* The BPM text is a widget of its own, and takes the touch before the home screen
+ * sees it: its callback is replaced by this one (see bpm_patch). */
+static void bpm_window(struct message *m)
+{
+    const struct touch *t = m->data;
+
+    if (m->id != WM_TOUCH) {
+        text_stock(m);
+        return;
+    }
+    if (t && t->pressed) {
+        finger.down = 1;
+        bpm_press();
+    } else if (!TOUCH_DOWN) {          /* lifted; a finger that only left the text goes on */
+        finger.down = finger.held = finger.bpm = 0;
+    }
+}
+
+static void bpm_patch(void)            /* the widget is new every time the home screen is built */
+{
+    void *item = dialog_item(home, ID_BPM_TEXT);
+    volatile u32 *callback = item ? (volatile u32 *)(wm_object(item) + CALLBACK_AT) : 0;
+
+    if (callback && *callback == ((u32)text_stock | 1u))
+        *callback = (u32)bpm_window | 1u;
+}
+
 static int on_view(const struct touch *t)    /* on our preset display */
 {
     return scenes_active() && t->x >= ROW_LEFT && t->x <= ROW_RIGHT
@@ -960,6 +1010,8 @@ static int buttons_touch(const struct touch *t)
 {
     if (!t) {
         finger.down = finger.held = 0;
+        if (!TOUCH_DOWN)
+            finger.bpm = 0;
         return 0;
     }
     int n = button_at(t->x, t->y);
@@ -969,13 +1021,19 @@ static int buttons_touch(const struct touch *t)
             if (n >= 0 && get_state() == STATE_HOME) {
                 finger.held = (u8)(n + 1);
                 finger.since = SYS_TIME;
+            } else if (on_bpm(t)) {
+                bpm_press();           /* each touch is a tap of the tempo */
             }
         } else if (finger.held && n != finger.held - 1) {
             finger.held = 0;           /* slid away */
         }
-        return finger.held != 0 || on_view(t);
+        return finger.held != 0 || finger.bpm || on_view(t);
     }
     finger.down = 0;
+    if (finger.bpm) {
+        finger.bpm = 0;
+        return 1;
+    }
     if (!finger.held)
         return on_view(t);
     if (n == finger.held - 1) {
@@ -1222,7 +1280,7 @@ static void menu_open(u32 n)
 {
     if (scene_menu || !home || get_state() != STATE_HOME)
         return;
-    finger.down = finger.held = 0;     /* the rest of that touch is the menu's */
+    finger.down = finger.held = finger.bpm = 0;     /* the rest of that touch is the menu's */
     panel_state.scene = (u8)n;
     panel_state.armed = panel_state.down = panel_state.closing = 0;
     panel_state.confirm = panel_state.copied = 0;
@@ -1247,6 +1305,8 @@ u32 scene_tick(u32 a, u32 b, u32 c, u32 d)
 {
     u32 result = home_periodic(a, b, c, d);
 
+    if (!TOUCH_DOWN)
+        finger.bpm = 0;                /* whoever got the end of the touch */
     if (get_state() == STATE_HOME)     /* or it has just left for another screen */
         layout_sync();
     if (scene_menu) {
@@ -1270,7 +1330,7 @@ int scene_home(struct message *m)
     if (m->id == WM_DELETE) {          /* the menu is its child and goes with it */
         home = 0;
         scene_menu = 0;
-        finger.down = finger.held = 0;
+        finger.down = finger.held = finger.bpm = 0;
         return 0;
     }
     gui_up = 1;
@@ -1282,6 +1342,7 @@ int scene_home(struct message *m)
     if (m->id == WM_PAINT) {
         interface_colour();            /* the preset may have changed elsewhere */
         layout_sync();
+        bpm_patch();
         home_original(m);
         buttons_paint();
         return 1;

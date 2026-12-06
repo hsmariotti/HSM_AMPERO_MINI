@@ -25,7 +25,8 @@ not described here as ours. What was developed on those builds:
 * new footswitch LED colours;
 * a fix for CTRL 2 and CTRL 3, whose on/off states lived in the same memory as the
   global EQ;
-* **AMP mode** on the EXP/FS jack for a latching amp footswitch;
+* **LATCH mode** (first called AMP mode) on the EXP/FS jack for a latching amp
+  footswitch;
 * an optional **global tap tempo**;
 * **global EQ** screens;
 * the **HSM** screen theme, built from the colours of the boot animation, and a
@@ -102,7 +103,28 @@ around the quick access parameters.
   pedal. The error was fixed, and the emulator now changes screens by touching the
   buttons, as a player does, which reproduces that failure.
 * After a few rounds on the names and on what the screen shows on each scene, the
-  author flashed the final build and approved it as **v1.0**.
+  author flashed a build and approved it as the first **v1.0**.
 
 SHA-256 of `HSM_AMPERO_MINI_v1.0.bin`:
 `9b4f0a339cffbb0116c23ebdf10ebaac4b422f240fc243c3614516d0038eba9b`
+
+## 8. Final v1.0
+
+A last round before closing v1.0, after the author tried that build:
+
+* the **BPM** text of the home screen became a button, so the tempo can be tapped
+  with a finger as well as with the footswitch;
+* the preset number is no longer written in presets with scenes, so the preset and
+  scene names are bigger;
+* the scene names were reworked to 14 names of up to five letters: CLEAN, DRIVE,
+  DIST, BGMFF, FUZZ, 8FUZZ, SOLO, 8CTVE, CHRUS, PHASR, FLNGR, TREML, DELAY, RVERB;
+* AMP mode was renamed **LATCH**;
+* the boot animation was redrawn from a new logo file (`hsm_logo_800x480.svg`), and
+  is smaller (about 14 KB). The emulator ran Hotone's own animation player on it and
+  all 33 frames came out as expected.
+
+The author flashed this build and approved it as the final **v1.0**. It replaces
+the build above, which is no longer the one this repository makes.
+
+SHA-256 of `HSM_AMPERO_MINI_v1.0.bin`:
+`27858253758d5c9f205848be00b6498581d46718965dd01607816f6b47fb4536`

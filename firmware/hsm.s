@@ -30,7 +30,7 @@
 
         .text
 
-@ -------------------------------------------------------------- AMP mode ----
+@ ------------------------------------------------------------ LATCH mode ----
 @ External switch scan (ROM 0x185DE). r0 = event, [sp] = jack mode;
 @ r5/r6 = type and number of the key the firmware is going to send.
         hook amp_key
@@ -47,7 +47,7 @@
         jump 0x00018613                 @ send as "pressed"
 2:      jump 0x0001862B                 @ ignore
 
-@ Ampero Editor only knows jack modes 0 to 2: AMP mode shows up as Single FS.
+@ Ampero Editor only knows jack modes 0 to 2: LATCH mode shows up as Single FS.
         hook exp_report                 @ end of SetEXP2ConnectType: r0 = mode
         cmp r0, #3
         it hs

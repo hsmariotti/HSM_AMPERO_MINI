@@ -23,7 +23,7 @@ data.
   lengths, offsets and the checksum are updated. The new bytes hold 8-byte long
   jumps (`ldr.w pc, [pc]` + address), reachable with an ordinary branch.
 * Hotone's boot animation (608,828 bytes at `0x8008F7F4`) is replaced by ours
-  (about 19 KB). The freed memory holds:
+  (about 14 KB). The freed memory holds:
 
 | Address | Content |
 |---|---|
@@ -36,14 +36,14 @@ data.
 
 | Address | What | Handled by |
 |---|---|---|
-| `0x185DE` | external footswitch scan: AMP mode | `amp_key` |
+| `0x185DE` | external footswitch scan: LATCH mode | `amp_key` |
 | `0x28AB8` | every tap tempo change | `tap_entry` |
 | `0x178D6` | GLOBAL › Display page 2: TAP TEMPO row | `ui_display_tail` |
 | `0x27866`, `0x2F51E` | the editor keeps seeing jack modes 0 to 2 | `exp_report`, `exp_dump` |
 | `0x7432` | value bar colours | `theme_bar_props` |
 | `0x1726A` | drawing of the I/O tab (EQ pages) | `hook_io` |
 | `0x45E7E` | `>` button | `hook_next` |
-| `0x1763A` | drawing of the EXP/FS tab (AMP mode) | `hook_exp` |
+| `0x1763A` | drawing of the EXP/FS tab (LATCH mode) | `hook_exp` |
 | `0x45F72`, `0x45F26` | drag and tap on a row | `hook_drag`, `hook_tap` |
 | `0x22E9C` | preset load: CTRL 2 / 3 off, scenes loaded | `preset_reset` |
 | `0xD3B4` | footswitch events: scenes | `fs_entry` |
@@ -51,7 +51,8 @@ data.
 | `0x1968A` | LED routine: scene colour | `led_entry` |
 | `0x46928` | home screen messages: scene buttons, menu, display | `home_entry` |
 | `0x80000018` | periodic routine of the home screen: long press, menu | `scene_tick` |
-| `0x1F562`, `0x1F64E`, `0x1F69A`, `0x1F6B0`, `0x47146` | preset number and name on the home screen | `scene_preset_shown` |
+| `0x1F562`, `0x1F64E`, `0x1F69A`, `0x1F6B0`, `0x47146` | preset number and name on the home screen (the number is no longer drawn in presets with scenes) | `scene_preset_shown` |
+| widget `0x812` (the BPM text) | its callback is replaced each time the home screen is built, so a touch is one call of the stock TAP routine `0x1F04C` | `bpm_patch`, `bpm_window` |
 | `0x20DA2` | a preset imported by Ampero Editor starts without scenes | `scene_import_load` |
 | `0x22DB2` | an empty slot starts without scenes | `scene_default` |
 | `0x8000073A` | preset name bar: 564 to 422 pixels, room for **+ SCENE** | |
@@ -93,7 +94,7 @@ Display field, background painting, lower fields of the home screen) are in
 | Change | Then run | Needs |
 |---|---|---|
 | `hsm.c`, `hsm.s`, `scenes.c` | `python3 firmware/assemble.py` | a `clang` with ARM support (Xcode's works) |
-| `VERSION`, logo | `python3 firmware/make_boot_gif.py` | macOS `sips`, ImageMagick, Ubuntu Bold (or `FONT=…`) |
+| `VERSION`, `hsm_logo_800x480.svg` | `python3 firmware/make_boot_gif.py` | macOS `sips`, ImageMagick, Ubuntu Sans Regular (or `FONT=…`) |
 | anything | `python3 firmware/build.py <official file>` | Python 3 |
 | after building | `python3 tools/make_patcher.py <official file>` | Python 3 |
 
