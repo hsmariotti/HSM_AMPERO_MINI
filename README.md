@@ -378,6 +378,10 @@ News and reports: the repository's
 * [HISTORY.md](HISTORY.md): everything that was done, including what was tried and
   left out.
 * [TECHNICAL.md](TECHNICAL.md): how the patch works and how to change it.
+* **For contributors** (developers and AI agents): [AGENTS.md](AGENTS.md) has the rules and
+  the map, [CONTRIBUTING.md](CONTRIBUTING.md) how to help, and [docs/](docs/README.md)
+  explains the architecture, the build, the reverse-engineering notes, each feature and its
+  design, the testing method, the release process, the lessons learned and the full timeline.
 
 ## Licence
 

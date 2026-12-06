@@ -7,19 +7,24 @@ The .zip that Hotone distributes works too. Needs only the Python standard
 library (macOS, Linux or Windows). Nothing is sent to the pedal: the script just
 writes a new .bin next to itself.
 
-What it changes (every patch checks the original bytes first):
+What it changes (every patch checks the original bytes first; the full list,
+address by address, is in ../TECHNICAL.md):
   * Scenes: BASE plus three more per preset, each with its own blocks on/off and
     parameter values, saved with the preset; "+ SCENE" beside the preset name,
     then four scene buttons in its place (hold one for name, colour, copy and
     clear), FS1 / FS2 walk through them, and the LEDs and the HSM theme take their
-    colour (scenes.c).
+    colour (scenes.c). The BPM text of the home screen is a tap tempo button.
   * Screen theme "HSM" in GLOBAL > Display (navy and yellow), switched on once
     at the first boot: theme.py plus the theme sections of hsm.c and hsm.s.
   * Boot animation: HSM Studio. GLOBAL > About shows "HSM STUDIO vX.Y".
-  * LEDs: home screen (and tuner, drums) white instead of cyan; CTRL layer on
-    FS1 fixed red when off and flashing red at the tap tempo when on.
-  * AMP mode in GLOBAL > EXP/FS, for a latching amp footswitch.
-  * EXP/FS page 2: SCENE SWITCH (DUAL FS) and SCENE TAP (SINGLE FS, LATCH).
+  * LEDs (GLOBAL > EXP/FS pages 3 and 4): colours of the FS1, FS2 and idle LEDs
+    (white instead of cyan by default), and ACTIVE LED, the way an active scene or
+    CTRL shows on its LED (PULSE 1, PULSE 2, STATIC, BLINK), drawn in software at
+    the start of the LED scan.
+  * LATCH mode in GLOBAL > EXP/FS page 1, for a latching amp footswitch.
+  * EXP/FS page 2: SCENE SWITCH (FS1/FS2 and the external switches go straight to
+    scenes 1 to 4), SCENE TAP (SINGLE FS, LATCH) and FS2 HOLD (what FS2 does in the
+    layer that holding it opens: TAP TEMPO, CTRL 1, 2 or 3).
   * Global tap tempo, GLOBAL > Display, page 2.
   * Global EQ screens, GLOBAL > I/O, pages 2 to 4. The CTRL 2 / CTRL 3 states
     move out of the memory they shared with the EQ and go back to off on every
