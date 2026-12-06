@@ -2,12 +2,13 @@
 
 A firmware mistake can leave a pedal that will not start, so nothing in this project was
 flashed on the strength of "it compiles". This document describes the verification method that
-was used for v1.0, how to rebuild it, and, honestly, what it can and cannot prove.
+was used for v1.0, how it works, and, honestly, what it can and cannot prove.
 
-> **The emulator and test suites are not in this repository.** They run the real firmware,
-> so they are tied to Hotone's official file, and they were written as private tools. This
-> chapter is the specification you need to write your own, or to know what to ask for.
-> If you reproduce the method, publish only the code, never a firmware image.
+> **The emulator and the main test suites are in [`tools/emulator/`](../tools/emulator/README.md).**
+> They run the real firmware, so they need Hotone's official file, which you supply: it is not in
+> this repository, and neither is anything generated from it. The README there is the practical
+> guide (setup, how to run each suite, what you must never publish); this chapter explains the
+> method and its limits. If you extend the tools, publish only code, never a firmware image.
 
 ## 5.1 Principles
 
@@ -55,11 +56,17 @@ Design notes that cost time:
 ## 5.3 The test suites (what each one checked in v1.0)
 
 All run the final `.bin` and exit non-zero on a failure. Run them **one at a time**: they share
-temporary files.
+temporary files. The script names, how to run them and the v1.0 results are in the
+[tools README](../tools/emulator/README.md#the-suites).
+
+Two differences between the private set used for the v1.0 release and the one published here:
+the structure suite has 76 checks instead of 80, because the check for third-party code (below)
+needs another community mod's file, and one expected value of the home-screen fields suite (the
+width of the preset box, which now stops before the `+ SCENE` button) was brought up to date.
 
 | Suite | Checks |
 |---|---|
-| **Structure** | Package length and checksum; segment sizes and offsets; the bytes that differ from the official file are in the expected regions only; every hook is a long jump into our code; **no third-party code**: several thousand characteristic byte sequences of another community mod's firmware are searched for in our build, and none may be found |
+| **Structure** | Package length and checksum; segment sizes and offsets; the bytes that differ from the official file are in the expected regions only; every hook is a long jump into our code; **no third-party code** (private set only): several thousand characteristic byte sequences of another community mod's firmware are searched for in our build, and none may be found |
 | **LEDs** | The real LED routine against the official one; CTRL 2/3 states outside the EQ memory and cleared on every preset load; the LED output of the pulse options checked millisecond by millisecond from the pin writes |
 | **Features** (≈ 20,000 checks) | LATCH mode, global tap tempo, the global EQ screens and their limits, the EXP/FS pages and the options word, the About screen, all compared with the official V2.2 where behaviour should not change |
 | **Theme** | Colour table and every repainted picture swapped to HSM and back **byte-exact**; the keyboard keys; other themes identical to the official file |
@@ -68,8 +75,8 @@ temporary files.
 | **Pedals** (≈ 430 checks) | SCENE SWITCH, SCENE TAP and FS2 HOLD through **real touches** on GLOBAL › EXP/FS page 2, and what each footswitch does with and without scenes, in each jack mode |
 | **Navigation** | Real touches on CTRL/EXP, DRUM, GLOBAL and EDIT and back, with and without scenes, with the real stack size and the per-millisecond periodic routine; editing a scene and saving from the screen. This is the test that reproduces the freeze |
 | **BPM button** | Touches on the BPM text through the stock dispatcher → exactly one tap-tempo call per touch |
-| **Real block switch** | Scene changes using Hotone's own block-on/off routine instead of a stand-in |
-| **Screens** | Every picture in `images/screens/` is redrawn from the final `.bin`, with demonstration presets (names such as MS800 and HSM CLEAN); the pictures are reproducible byte for byte |
+| **Real block switch** (private set only) | Scene changes using Hotone's own block-on/off routine instead of a stand-in |
+| **Screens** (`screens.py`) | Every picture in `images/screens/` is redrawn from the final `.bin`, with demonstration presets (names such as MS800 and HSM CLEAN); the pictures are reproducible pixel for pixel (the PNG files can differ in their metadata) |
 
 The pictures are renders of the firmware's own drawing code; they are labelled as such everywhere.
 
@@ -109,7 +116,10 @@ So every hardware-visible claim needs a person with a pedal.
    a low volume.
 6. If something is wrong, flash the official file again and report what happened.
 
-## 5.7 Rebuilding the harness: a suggested order
+## 5.7 Porting or rebuilding the harness: a suggested order
+
+You do not have to write the emulator again: it is in `tools/emulator/`. The order below is why
+its pieces exist, and the way to extend it, or to port it to a different firmware version.
 
 1. Parse the package (docs/02) and map the segments into a flat memory. Run the first simple
    routines (a string length, a checksum) to validate the interpreter.

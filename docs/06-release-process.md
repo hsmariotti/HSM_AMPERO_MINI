@@ -25,8 +25,8 @@ whether a new feature round gets a new version number.
 2. **Edit** `hsm.s`, `hsm.c`, `scenes.c`, `theme.py`, `build.py` (see [docs/02](02-build-system.md)).
 3. `python3 firmware/assemble.py` → `hsm_bin.py`; `python3 firmware/build.py <official>` → the
    `.bin` and its SHA-256.
-4. **Verify** ([docs/05](05-testing-and-emulator.md)): structure, LEDs, features, theme, scenes,
-   navigation, and the screens.
+4. **Verify** ([docs/05](05-testing-and-emulator.md), run from `tools/emulator/`): structure, LEDs,
+   features, theme, fields, scenes, navigation, BPM, pedals, and the screens (`screens.py`).
 5. **Show the screens first.** Before a tester flashes anything, send them the emulator pictures
    of every screen that changed (use clear sample names, for example `MS800` and `HSM CLEAN`) and
    wait for approval, because flashing erases user presets.

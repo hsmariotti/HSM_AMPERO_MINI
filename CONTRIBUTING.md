@@ -28,6 +28,8 @@ people too) before you open an issue or a pull request.
   closes when it meets an ID it does not know).
 * Anything that makes the project commercial, or that adds tracking or network code.
 * Screenshots from the emulator presented as photos of a pedal.
+* Anything the emulator wrote under `tools/emulator/work/` (it holds a copy of Hotone's file
+  and pictures of their interface), or any other file derived from Hotone's firmware.
 
 ## Setting up
 
@@ -54,8 +56,9 @@ your Python differs in some way that matters. Say so in an issue.
    over rewriting behaviour.
 3. Run `python3 firmware/assemble.py` (after C/assembly changes) and then
    `python3 firmware/build.py …`. `-Werror` is on: warnings are errors.
-4. **Test.** Say in the pull request exactly what you verified and how:
-   * in an emulator or other harness (what it compared with the official file),
+4. **Test.** Run the suites in [`tools/emulator/`](tools/emulator/README.md) (they read Hotone's
+   official file from your disk) and say in the pull request exactly what you verified and how:
+   * in the emulator or another harness (what it compared with the official file),
    * on a real pedal (which version, which steps, what you saw),
    * or "not tested". "Not tested" is an acceptable answer; a vague "works" is not.
 5. Update the documents that describe the behaviour: `README.md` (what users see),

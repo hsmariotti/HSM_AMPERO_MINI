@@ -14,7 +14,7 @@ to help.
 | 2 | [Build system](02-build-system.md) | know the update-file format, the memory plan and what `build.py`, `assemble.py` and `make_patcher.py` do, step by step. Includes the recipe for adding a patch |
 | 3 | [Reverse-engineering notes](03-reverse-engineering-notes.md) | find the stock routines, state variables, storage areas and conventions we rely on, and learn how they were found |
 | 4 | [Features and design](04-features-and-design.md) | learn how each feature works, where its code is, where it stores data and why it was designed so |
-| 5 | [Testing and the emulator](05-testing-and-emulator.md) | verify a change; rebuild the emulator-based test method; know what has been confirmed on hardware |
+| 5 | [Testing and the emulator](05-testing-and-emulator.md) | verify a change with the emulator in `tools/emulator/`; understand the method; know what has been confirmed on hardware |
 | 6 | [Release process](06-release-process.md) | cut a release without publishing anything that must not be published |
 | 7 | [Lessons and pitfalls](07-lessons-and-pitfalls.md) | avoid the mistakes that were already made |
 | 8 | [Timeline](08-timeline.md) | follow the project from the first question to v1.0, step by step |

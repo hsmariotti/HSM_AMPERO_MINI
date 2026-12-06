@@ -68,10 +68,12 @@ Reports, with the firmware hash, steps and result, are the most valuable contrib
   unused settings area, with its own magic number, is the clean way.
 * **Scene commands from MIDI** (the tap-tempo filter shows how to intercept a request by who
   made it).
-* **A public test harness.** The emulator would let anyone verify a change without a pedal; the
-  blocker is only that it was written as private tooling around Hotone's file (see
-  [docs/05](05-testing-and-emulator.md)). A clean, documented version that takes the user's own
-  official file as input would make contributions much safer.
+* **More of the test harness.** The emulator and the main suites are now in
+  [`tools/emulator/`](../tools/emulator/README.md) and take the user's own official file as
+  input. Still private: the check that searches the build for byte sequences of another
+  community mod (it needs that mod's file), and the older suites of earlier test builds.
+  Welcome: a Linux/Windows setup (only macOS was tried), and suites for the parts the
+  emulator cannot reach yet.
 * **Windows/Linux support for the boot-animation generator** (it uses `sips` and ImageMagick;
   building the firmware itself already needs only Python).
 * **Translations** of the README.
@@ -80,6 +82,7 @@ Reports, with the firmware hash, steps and result, are the most valuable contrib
 
 * The version number of the next feature round (everything so far is `1.0`; see
   [release process](06-release-process.md#61-what-a-release-is)).
-* Whether the emulator and test suites should be published in a separate repository, in what
-  form, and under what licence, given that they run Hotone's firmware.
+* Whether Hotone has any objection to tools that read their firmware from the user's own disk
+  (none is known; the repository contains no Hotone data, and `tools/emulator/README.md` lists
+  what must never be published). Asking them would settle it.
 * Whether the licence text Hotone published (marked as a draft for legal review) has changed.

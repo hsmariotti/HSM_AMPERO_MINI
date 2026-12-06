@@ -382,6 +382,8 @@ News and reports: the repository's
   the map, [CONTRIBUTING.md](CONTRIBUTING.md) how to help, and [docs/](docs/README.md)
   explains the architecture, the build, the reverse-engineering notes, each feature and its
   design, the testing method, the release process, the lessons learned and the full timeline.
+  [tools/emulator/](tools/emulator/README.md) is the emulator and the test suites (you bring
+  Hotone's official file; none of it is included).
 
 ## Licence
 

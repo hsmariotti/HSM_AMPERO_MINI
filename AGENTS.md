@@ -35,7 +35,9 @@ sanity check of any environment.
 
 1. **Never commit or publish a firmware file.** Not the official `.bin`/`.zip`, not the
    built `HSM_AMPERO_MINI_v*.bin` (it contains Hotone's code), not a `.prst`, `.zip`
-   or editor file of Hotone's. The repository holds only our sources, our tools and
+   or editor file of Hotone's, and nothing the emulator generates from them (everything
+   under `tools/emulator/work/`: it holds a copy of the official file and pictures of
+   Hotone's interface). The repository holds only our sources, our tools and
    documents. Run `git status` / look at the file list before every commit.
 2. **Always build from the official V2.2**, never from another community mod. No code,
    bytes or data from any other mod may enter the repository or the firmware.
@@ -76,6 +78,7 @@ sanity check of any environment.
 | `firmware/hsm_bin.py` | **Generated.** The compiled code, its symbol table and the SHA-256 of its sources |
 | `firmware/VERSION`, `hsm_boot_v*.gif`, `hsm_logo_800x480.svg`, `make_boot_gif.py` | Version and the boot animation |
 | `tools/make_patcher.py`, `tools/patcher_template.html` | Make `patcher.html`, the offline browser builder (a delta, not a firmware) |
+| `tools/emulator/` | The emulator and the test suites. They read Hotone's official file **from your disk** (not included). Start with its [README](tools/emulator/README.md) |
 | `patcher.html` | **Generated.** Do not edit by hand |
 | `README.md`, `CHANGES.md`, `HISTORY.md`, `TECHNICAL.md`, `NOTICE.md`, `LICENSE` | Public documents for users |
 | `docs/` | Contributor documentation (architecture, reverse engineering, features, tests, release, lessons) |
@@ -96,6 +99,10 @@ python3 firmware/make_boot_gif.py
 
 # Rebuild the offline browser builder (after build.py has produced the .bin)
 python3 tools/make_patcher.py "Ampero Mini_firmware_V2.2.bin"
+
+# Verify with the emulator and the suites (see tools/emulator/README.md; one suite at a time)
+export AMPERO_OFFICIAL="$PWD/Ampero Mini_firmware_V2.2.bin"      # or the .zip
+cd tools/emulator && python3 -B test_structure.py
 ```
 
 `build.py` refuses to run if `hsm.s`, `hsm.c` or `scenes.c` changed since `hsm_bin.py`
@@ -109,10 +116,10 @@ was generated: run `assemble.py` first. `build.py` and `assemble.py` never write
    for the addresses and state variables you will touch.
 2. Edit the C/assembly source (or `build.py` for a new hook), then `assemble.py`, then
    `build.py`.
-3. **Verify before anyone flashes.** The reference setup runs the real firmware in an
-   instruction-level emulator and compares every changed byte and every changed
-   behaviour with the official file ([docs/05-testing-and-emulator.md](docs/05-testing-and-emulator.md)).
-   That harness is not part of this repository; if you do not have one, say plainly that
+3. **Verify before anyone flashes.** [`tools/emulator/`](tools/emulator/README.md) runs the
+   real firmware in an instruction-level emulator and compares every changed byte and every
+   changed behaviour with the official file ([docs/05-testing-and-emulator.md](docs/05-testing-and-emulator.md)).
+   It needs Hotone's official file, which you supply. If you cannot run it, say plainly that
    the change is untested, keep it small, and prefer changes you can reason about from
    the stock code.
 4. Update the user documents (`README.md`, `CHANGES.md`, `TECHNICAL.md`, `HISTORY.md`)
@@ -127,7 +134,7 @@ was generated: run `assemble.py` first. `build.py` and `assemble.py` never write
 | Know the file format, memory map and how the build works | [docs/02-build-system.md](docs/02-build-system.md) |
 | Find an address, a state variable, a stock routine | [docs/03-reverse-engineering-notes.md](docs/03-reverse-engineering-notes.md) |
 | See how a feature works and why it was designed so | [docs/04-features-and-design.md](docs/04-features-and-design.md) |
-| Test a change, or build the emulator again | [docs/05-testing-and-emulator.md](docs/05-testing-and-emulator.md) |
+| Test a change, or understand the emulator | [tools/emulator/README.md](tools/emulator/README.md), then [docs/05-testing-and-emulator.md](docs/05-testing-and-emulator.md) |
 | Cut a release | [docs/06-release-process.md](docs/06-release-process.md) |
 | Avoid the mistakes already made | [docs/07-lessons-and-pitfalls.md](docs/07-lessons-and-pitfalls.md) |
 | Follow the project from the first idea to v1.0, step by step | [docs/08-timeline.md](docs/08-timeline.md) |
