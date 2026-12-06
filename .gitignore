@@ -5,3 +5,6 @@
 .env
 __pycache__/
 .DS_Store
+# emulator: Hotone's file copied here by the tools, and everything generated from it
+tools/emulator/work/
+tools/emulator/official/
