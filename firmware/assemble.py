@@ -16,7 +16,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCES = ("hsm.s", "hsm.c", "scenes.c")
 OUTPUT = os.path.join(HERE, "hsm_bin.py")
-BASE = 0x80095000                      # free SDRAM, after the boot animation
+BASE = 0x80093000                      # free SDRAM, after the boot animation (ends 0x80092C66)
 LIMIT = 0x80099000                     # from here to 0x8009F000: build.py's tables
 
 TARGET = ["--target=thumbv7em-none-eabi", "-mcpu=cortex-m7", "-mthumb"]

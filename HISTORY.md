@@ -128,3 +128,30 @@ the build above, which is no longer the one this repository makes.
 
 SHA-256 of `HSM_AMPERO_MINI_v1.0.bin`:
 `27858253758d5c9f205848be00b6498581d46718965dd01607816f6b47fb4536`
+
+## 9. The last round of v1.0
+
+Before closing v1.0 for good, the author asked for more control over the footswitches
+and their LEDs. All of it sits in **GLOBAL › EXP/FS**, which grew to four pages:
+
+* **SCENE SWITCH**, to reach scenes 1 to 4 straight from the footswitches, with a
+  **SCENE TAP** choice (scene 3 or 4) for the external pedal in SINGLE FS and LATCH;
+* **FS2 HOLD**: what a click on FS2 does in the layer that holding it opens (TAP TEMPO, CTRL 1,
+  CTRL 2 or CTRL 3). A CTRL 4 was planned and dropped, because Ampero Editor does not
+  know it;
+* the scene LEDs: FS1 and FS2 show BASE and scene 2 and the active one pulses at the tap
+  tempo; on scenes 3 and 4 they stay in the colours of scenes 1 and 2;
+* **FS1 LED**, **FS2 LED** and **GLOBAL LED**: the colours of the LEDs outside the scenes;
+* **ACTIVE LED**: PULSE 1, PULSE 2, STATIC or BLINK. The first version of this option
+  was a list of intensities from 20 to BLINK; the author kept changing the values
+  and the final list has four.
+
+The LEDs of the pedal are only on or off, so the pulse is made in software with a very
+fast on/off, hooked at the start of the LED scan. The emulator, taught the extra
+instructions this needed, checks the LED output millisecond by millisecond.
+
+The author tried this build and approved it as the final **v1.0**. It replaces the
+build above, which is no longer the one this repository makes.
+
+SHA-256 of `HSM_AMPERO_MINI_v1.0.bin`:
+`9dcb6072c5c13637ae92a5f57177fcc740e1f70b22548afbb49932cbb3f686e2`

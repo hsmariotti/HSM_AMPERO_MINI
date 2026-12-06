@@ -13,6 +13,10 @@
  *     holding a button opens the scene's menu: name, colour, copy, clear.
  *   - In a preset with scenes, FS1 / FS2 go to the previous / next scene, and
  *     holding them goes to the previous / next preset.
+ *   - GLOBAL > EXP/FS page 2 (hsm.c): with SCENE SWITCH on (SINGLE FS, DUAL FS or
+ *     LATCH), FS1 and FS2 go straight to scenes 1 and 2, and the external switches
+ *     to the others: DUAL FS has FS3 and FS4 for scenes 3 and 4; SINGLE FS and LATCH
+ *     have one, which SCENE TAP sends to scene 3 or to scene 4.
  *   - Both LEDs, and the yellow of the HSM theme, take the colour of the scene.
  *   - Presets without scenes behave exactly as before.
  *   - The BPM text of the home screen is a button: each touch is a tap of the tap
@@ -117,6 +121,7 @@ struct touch { int x, y; u8 pressed, layer; };
 #define STATE_LOCKED   13u
 #define PRESETS        198u                                        /* 99 user + 99 factory */
 #define KEY_MESSAGE    4u
+#define KEY_PRESS      1u
 #define KEY_HOLD       2u
 #define KEY_CLICK      4u
 #define WM_DELETE      0x0bu
@@ -622,18 +627,37 @@ static void preset_step(int up)
     load_preset((get_preset() + (up ? 1u : PRESETS - 1u)) % PRESETS, 1, (void *)PRESET);
 }
 
+extern int scene_switch_on(void);      /* hsm.c: SCENE SWITCH is on and the jack has footswitches */
+extern u32 scene_external_scene(u32 key);  /* hsm.c: the scene FS3 (key 2) or FS4 (key 3) goes to */
+
+/* FS3 and FS4, the switches on the EXP/FS jack (they only send "pressed"). Only a
+ * preset with scenes, and only with SCENE SWITCH on, is touched. */
+static int external_switch(u32 key, u32 event)
+{
+    if (event != KEY_PRESS || !scenes_active() || !scene_switch_on())
+        return 0;
+    menu_close();
+    scene_go(scene_external_scene(key));
+    return 1;
+}
+
 /* Start of FS_Process. Returns 1 when the key message has been dealt with. */
 int scene_footswitch(const u8 *message)
 {
     u32 kind = message[7] >> 4, key = message[7] & 15u, event = message[6];
 
-    if (kind != KEY_MESSAGE || key > 1u || !stage_screen())
+    if (kind != KEY_MESSAGE || key > 3u || !stage_screen())
         return 0;
+    if (key > 1u)
+        return external_switch(key, event);
     menu_close();
     if (!scenes_active())
         return 0;
     if (event == KEY_CLICK) {
-        scene_step(key == 1u);
+        if (scene_switch_on())
+            scene_go(key);             /* FS1 is scene 1 (BASE), FS2 is scene 2 */
+        else
+            scene_step(key == 1u);
     } else if (event == KEY_HOLD) {
         if (!TWO_SWITCHES)
             preset_step(key == 1u);
@@ -646,10 +670,18 @@ int scene_footswitch(const u8 *message)
 /* ------------------------------------------------------------------ LEDs ---- */
 
 #define LED_MARK       0x80u           /* in LED_SEEN: a scene colour is shown */
+#define LED_SWITCH     0x1000u         /* ... and with SCENE SWITCH: the colours of scenes 1 and 2 */
+#define LED_PULSE      3               /* LED state: 100% to 30% in the beat of the tap tempo (hsm.c) */
 
 static u8 leds_ours;
 
-/* Inside the LED routine, on normal screens. Returns 1 when the scenes drew. */
+/* Inside the LED routine, on normal screens. Returns 1 when the scenes drew.
+ * Normally both LEDs show the colour of the scene that is on. With SCENE SWITCH on
+ * FS1 shows the colour of BASE and FS2 the one of scene 2 (off when there is no
+ * scene 2), and the LED of the scene that is on pulses. The footswitches of the
+ * scenes 3 and 4 are on the external jack, which has no LED: when one of those is
+ * on, FS1 and FS2 keep the colours of scenes 1 and 2, steady, so that it is clear
+ * where they go (the screen takes the colour of scene 3 or 4). */
 int scene_leds(void)
 {
     static const u8 bits[COLOUR_COUNT] = {0x05, 0x03, 0x02, 0x06, 0x01, 0x04, 0x07};  /* G R B */
@@ -661,13 +693,22 @@ int scene_leds(void)
         }
         return 0;
     }
-    u32 colour = colour_of(scene_current);
-    if (!leds_ours || LED_SEEN != LED_MARK + colour) {
+    u32 colour = colour_of(scene_current), first = colour, second = colour;
+    u32 seen = LED_MARK + colour, pulse = 0, second_on = 1;
+    if (scene_switch_on()) {
+        first = colour_of(0);
+        second = colour_of(1);
+        second_on = (u32)scene_exists(1);
+        pulse = scene_current < 2u ? 1u << scene_current : 0u;   /* none on scenes 3 and 4 */
+        seen = LED_SWITCH | first | second << 3 | second_on << 6 | pulse << 7;
+    }
+    if (!leds_ours || LED_SEEN != seen) {
         set_led(0x07, 0, 0);
-        set_led(bits[colour], 1, 0);
+        set_led(bits[first], pulse & 1u ? LED_PULSE : 1, 0);
         set_led(0x38, 0, 0);
-        set_led((u32)bits[colour] << 3, 1, 0);
-        LED_SEEN = (u16)(LED_MARK + colour);
+        if (second_on)
+            set_led((u32)bits[second] << 3, pulse & 2u ? LED_PULSE : 1, 0);
+        LED_SEEN = (u16)seen;
         leds_ours = 1;
     }
     return 1;

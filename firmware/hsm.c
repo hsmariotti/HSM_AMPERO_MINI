@@ -1,8 +1,13 @@
 /* HSM STUDIO for the Hotone Ampero Mini: C routines (Thumb-2, run from SDRAM).
  *
  *   - LATCH mode in GLOBAL > EXP/FS (latching amp footswitch on the EXP/FS jack);
+ *   - EXP/FS page 2: SCENE SWITCH (footswitches go straight to scenes 1 to 4) and,
+ *     with SINGLE FS or LATCH, SCENE TAP; both only matter in presets that have
+ *     scenes (the footswitch code is in scenes.c);
  *   - global tap tempo (GLOBAL > Display, page 2);
  *   - global EQ screens on GLOBAL > I/O, pages 2 to 4;
+ *   - EXP/FS page 2, FS2 HOLD: what FS2 does in the layer that holding it opens
+ *     (TAP TEMPO, CTRL 1, CTRL 2 or CTRL 3), and its LED;
  *   - CTRL on FS1: LED fixed red when off, flashing red at the tap tempo when on;
  *   - "HSM" screen theme (the picture and colour data come from theme.py).
  *
@@ -30,6 +35,9 @@ typedef unsigned int u32;
 #define user_color     FW(u32 (*)(int), 0x00028f68)
 #define load_string    FW(const char *(*)(int), 0x0001bcdc)
 #define set_led        FW(void (*)(int, int, int), 0x00028204)   /* colours, state, ms */
+#define window_show    FW(void (*)(void *), 0x000331b6)
+#define window_hide    FW(void (*)(void *), 0x00032848)
+#define invalidate     FW(void (*)(void *), 0x0003298c)
 
 #define fs_get         FW(void (*)(int, u16 *), 0x00013dc4)      /* footswitch function */
 #define fs_set         FW(void (*)(int, int), 0x00027cbc)
@@ -58,6 +66,20 @@ typedef unsigned int u32;
  * clears and the Mini does not use (the ranking table of a game it lacks). */
 #define TAP_MAGIC      (*(volatile u16 *)0x2000894c)
 #define TAP_STORED     (*(volatile u16 *)0x2000894e)
+
+/* SCENE SWITCH and SCENE TAP: two more words in that same area. A factory reset
+ * clears them: switch off, tap on scene 3. */
+#define OPT_MAGIC_AT   (*(volatile u16 *)0x20008952)
+#define OPT_VALUE_AT   (*(volatile u16 *)0x20008954)
+#define OPT_MAGIC      0x5343u
+#define OPT_SWITCH     1u                                        /* bit 0: SCENE SWITCH on */
+#define OPT_TAP_SHIFT  4u                                        /* bit 4: SCENE TAP, 0 scene 3, 1 scene 4 */
+#define OPT_HOLD_SHIFT 5u                                        /* bits 5-6: FS2 HOLD, 0 TAP TEMPO, 1 to 3 CTRL 1 to 3 */
+#define OPT_LED_SHIFT  7u                                        /* bits 7-8: ACTIVE LED, see led_level() */
+#define OPT_FS1_SHIFT  1u                                        /* bits 1-3, 10-12, 13-15: the colours of the */
+#define OPT_FS2_SHIFT  10u                                       /* FS1 LED, the FS2 LED and the GLOBAL LED, */
+#define OPT_IDLE_SHIFT 13u                                       /* see led_colour() */
+#define JACK_DUAL      2
 
 #define MAGIC          0x5447u
 #define TAP_MIN        240u
@@ -268,11 +290,11 @@ static void jack_choose(int position)
         jack_change(position);
 }
 
-void ui_draw_amp(int mode)
+static void draw_amp(int mode)
 {
     int fs4 = mode == JACK_AMP_FS4;
     int function = amp_function_of(fs4);
-    arrows("", "");
+    arrows("", ">");
     row(0, load_string(0x39), 3, 3, "LATCH");
     row(1, "LATCH AS", 1, fs4, fs4 ? "FS4" : "FS3");
     row(2, load_string(fs4 ? 0x37 : 0x33), FS_FUN_LAST, function, load_string(0xa8 + function));
@@ -293,6 +315,248 @@ u32 amp_event(u32 event, u32 mode)
         return 0;
     amp_last = now;
     return ((mode == JACK_AMP_FS4 ? 3u : 2u) << 4) | 1u;
+}
+
+/* ------------------------------------------------- scene pedals (EXP/FS) --- */
+/* Page 2 of GLOBAL > EXP/FS.
+ * SCENE SWITCH (off by default): in a preset with scenes, FS1 and FS2 go straight
+ * to scenes 1 and 2. In DUAL FS, FS3 and FS4 go to scenes 3 and 4. In SINGLE FS and
+ * LATCH there is one external switch and SCENE TAP says whether it goes to scene 3
+ * or to scene 4. The footswitch code is in scenes.c; presets without scenes, and
+ * the switch being off, leave everything as it was.
+ * FS2 HOLD (any jack mode): what FS2 does in the layer that holding it opens, in
+ * presets without scenes: TAP TEMPO (Hotone's) or CTRL 1, 2 or 3. */
+
+static const char *const tap_name[2] = {"SCENE 3", "SCENE 4"};
+static const char *const hold_name[4] = {"TAP TEMPO", "CTRL 1", "CTRL 2", "CTRL 3"};
+static const char *const led_name[4] = {"PULSE 1", "PULSE 2", "STATIC", "BLINK"};
+
+static u32 options(void)
+{
+    return OPT_MAGIC_AT == OPT_MAGIC ? OPT_VALUE_AT : 0;
+}
+
+static void options_set(u32 value)
+{
+    if (value == options())
+        return;
+    OPT_VALUE_AT = (u16)value;
+    OPT_MAGIC_AT = OPT_MAGIC;
+    SAVE_SOON = 10;
+    SCR_REDRAW = 1;
+}
+
+static u32 tap_scene(void)                    /* 0: scene 3, 1: scene 4 */
+{
+    return options() >> OPT_TAP_SHIFT & 1u;
+}
+
+/* FS2 HOLD: what a click on FS2 does in the layer that holding FS2 opens
+ * (0 TAP TEMPO, as on the Hotone, 1 to 3 toggle CTRL 1 to 3) */
+static u32 fs2_hold(void)
+{
+    return options() >> OPT_HOLD_SHIFT & 3u;
+}
+
+/* ACTIVE LED: what the LED of an active function (a scene, a CTRL that is on) does:
+ * 0 PULSE 1 (the light falls from 100% to 20% in each beat of the tap tempo),
+ * 1 PULSE 2 (to 40%), 2 STATIC (stays on, no pulse), 3 BLINK (on and off, half a
+ * beat each). The factory value is 0. TAP TEMPO always blinks. Bits 7 and 8; a
+ * value an earlier test build left in bit 9 counts as PULSE 1. */
+#define LED_LEVELS     4u
+
+static u32 led_level(void)
+{
+    u32 field = options() >> OPT_LED_SHIFT & 7u;
+
+    return field < LED_LEVELS ? field : 0u;
+}
+
+static void led_level_set(int level)
+{
+    if (level < 0)
+        level = 0;
+    if (level > (int)LED_LEVELS - 1)
+        level = (int)LED_LEVELS - 1;
+    options_set((options() & ~(7u << OPT_LED_SHIFT)) | (u32)level << OPT_LED_SHIFT);
+}
+
+/* The colours of the LEDs (GLOBAL > EXP/FS page 3): FS1 LED and FS2 LED are what
+ * those LEDs show in the layer that holding FS1 or FS2 opens (in presets without
+ * scenes), GLOBAL LED what both show when nothing is held. Three bits each: 0 is the
+ * factory colour (red, blue, white), 1 to 7 are the colours of the list plus one. */
+#define LED_FS1        0u
+#define LED_FS2        1u
+#define LED_GLOBAL     2u
+#define COLOURS_LED    7u
+
+static const char *const led_colour_name[COLOURS_LED] =
+    {"RED", "GREEN", "BLUE", "YELLOW", "CYAN", "PURPLE", "WHITE"};
+
+static u32 led_colour(u32 which)              /* index in the list above */
+{
+    static const u8 shift[3] = {OPT_FS1_SHIFT, OPT_FS2_SHIFT, OPT_IDLE_SHIFT};
+    static const u8 factory[3] = {0, 2, 6};
+    u32 field = options() >> shift[which] & 7u;
+
+    return field ? field - 1u : factory[which];
+}
+
+u32 led_bits(u32 which)                       /* channels G 1, R 2, B 4 of the colour */
+{
+    static const u8 bits[COLOURS_LED] = {0x02, 0x01, 0x04, 0x03, 0x05, 0x06, 0x07};
+
+    return bits[led_colour(which)];
+}
+
+/* Makes the LED routine draw the LEDs again on its next pass */
+static void led_redraw(void)
+{
+    *(volatile u16 *)0x20006178 = 0xff;       /* what the routine remembers of FS1 and FS2 */
+    *(volatile u16 *)0x2000617a = 0xff;
+    *(volatile u16 *)0x20006170 = 0;          /* and what the CTRL layers drew */
+    *(volatile u32 *)0x2001362c = 0;
+}
+
+static void led_colour_set(u32 which, int colour)
+{
+    static const u8 shift[3] = {OPT_FS1_SHIFT, OPT_FS2_SHIFT, OPT_IDLE_SHIFT};
+
+    if (colour < 0)
+        colour = 0;
+    if (colour > (int)COLOURS_LED - 1)
+        colour = (int)COLOURS_LED - 1;
+    options_set((options() & ~(7u << shift[which])) | ((u32)colour + 1u) << shift[which]);
+    led_redraw();
+}
+
+/* 1 when SCENE SWITCH is on and the jack has footswitches (SINGLE FS, DUAL FS, LATCH) */
+int scene_switch_on(void)
+{
+    return JACK_MODE != 0 && (options() & OPT_SWITCH) != 0;
+}
+
+/* The scene (0 to 3) that FS3 (key 2) or FS4 (key 3) goes to */
+u32 scene_external_scene(u32 key)
+{
+    return JACK_MODE == JACK_DUAL ? key : 2u + tap_scene();
+}
+
+/* SCENE TAP only matters with an external switch that is the only one (SINGLE FS
+ * and LATCH), and it shows up when SCENE SWITCH is turned on. The FS2 HOLD row is
+ * the last one of the page. */
+static int has_scene_tap(u32 mode)
+{
+    return mode != 0 && mode != JACK_DUAL && (options() & OPT_SWITCH) != 0;
+}
+
+static int hold_row(u32 mode)
+{
+    return has_scene_tap(mode) ? 2 : 1;
+}
+
+/* Tap on the side of row n (up: right), or a drag on it (percent 0 to 100) */
+static void pedal_move(int n, int up, int percent)
+{
+    u32 mode = JACK_MODE;
+    int on = percent < 0 ? up : percent > 50;
+
+    if (n == hold_row(mode)) {
+        int hold = (int)fs2_hold();
+        if (percent < 0)
+            hold += up ? 1 : -1;
+        else
+            hold = percent < 17 ? 0 : percent < 50 ? 1 : percent < 83 ? 2 : 3;
+        if (hold < 0)
+            hold = 0;
+        if (hold > 3)
+            hold = 3;
+        options_set((options() & ~(3u << OPT_HOLD_SHIFT)) | (u32)hold << OPT_HOLD_SHIFT);
+    } else if (!mode) {
+        return;
+    } else if (n == 0) {
+        options_set(on ? options() | OPT_SWITCH : options() & ~OPT_SWITCH);
+    } else if (n == 1) {
+        options_set((options() & ~(1u << OPT_TAP_SHIFT)) | (u32)on << OPT_TAP_SHIFT);
+    }
+}
+
+/* Rows 1 to 2 below `count` are shown, the others go away (page 1 shows all three) */
+static void pedal_rows(int count)
+{
+    for (int n = 1; n < 3; n++)
+        for (int base = 0x811; base <= 0x814; base += 3) {
+            void *item = wm_item(WINDOW, base + n);
+            if (item) {
+                if (n < count)
+                    window_show(item);
+                else
+                    window_hide(item);
+            }
+        }
+    if (count < 3)
+        invalidate(WINDOW);                   /* the screen paints over what was there */
+}
+
+static void draw_pedals(void)
+{
+    u32 mode = JACK_MODE;
+    int on = (options() & OPT_SWITCH) != 0, last = hold_row(mode);
+
+    arrows("<", ">");
+    pedal_rows(last + 1);
+    row(0, "SCENE SWITCH", 1, on, !mode ? "NEEDS A FS MODE" : on ? "ON" : "OFF");
+    if (has_scene_tap(mode))
+        row(1, "SCENE TAP", 1, (int)tap_scene(), tap_name[tap_scene()]);
+    row(last, "FS2 HOLD", 3, (int)fs2_hold(), hold_name[fs2_hold()]);
+}
+
+/* Page 3: the colours of the LEDs. Page 4: ACTIVE LED. */
+static void led_pages_move(int page, int n, int up, int percent)
+{
+    int step = up ? 1 : -1;
+
+    if (page == 2 && n >= 0 && n < 3)
+        led_colour_set((u32)n, percent < 0 ? (int)led_colour((u32)n) + step
+                                           : (percent * ((int)COLOURS_LED - 1) + 50) / 100);
+    else if (page == 3 && n == 0)
+        led_level_set(percent < 0 ? (int)led_level() + step : (percent * ((int)LED_LEVELS - 1) + 50) / 100);
+}
+
+static void draw_led_pages(int page)
+{
+    arrows("<", page == 2 ? ">" : " ");
+    if (page == 2) {
+        static const char *const label[3] = {"FS1 LED", "FS2 LED", "GLOBAL LED"};
+
+        pedal_rows(3);
+        for (u32 n = 0; n < 3; n++)
+            row((int)n, label[n], (int)COLOURS_LED - 1, (int)led_colour(n), led_colour_name[led_colour(n)]);
+    } else {
+        pedal_rows(1);
+        row(0, "ACTIVE LED", (int)LED_LEVELS - 1, (int)led_level(), led_name[led_level()]);
+    }
+}
+
+/* Drawing of the EXP/FS tab. Returns 0 when the stock code draws the page. */
+int ui_draw_exp(void)
+{
+    u32 mode = JACK_MODE;
+
+    if (SCR_PAGE >= 2) {
+        draw_led_pages(SCR_PAGE);
+        return 1;
+    }
+    if (SCR_PAGE) {
+        draw_pedals();
+        return 1;
+    }
+    pedal_rows(3);
+    if (mode >= JACK_AMP_FS3) {
+        draw_amp((int)mode);
+        return 1;
+    }
+    return 0;
 }
 
 /* ------------------------------------------------------ global tap tempo --- */
@@ -387,6 +651,14 @@ int ui_tap(int n, int dir)
         tap_set_mode(up);
         return 1;
     }
+    if (tab == 2 && page == 1) {
+        pedal_move(n, up, -1);
+        return 1;
+    }
+    if (tab == 2 && page >= 2) {
+        led_pages_move(page, n, up, -1);
+        return 1;
+    }
     if (tab == 2 && page == 0) {
         int mode = JACK_MODE;
         if (n == 0) {
@@ -421,6 +693,16 @@ int ui_drag(u32 message, const int *info, u32 unused, u32 tab)
     if (tab == 0 && page >= 1) {
         if (!move || page > EQ_LAST_PAGE)
             return 1;
+    } else if (tab == 2 && page >= 1) {
+        if (move) {
+            percent = info[3];
+            percent = percent < 0 ? 0 : percent > 100 ? 100 : percent;
+            if (page == 1)
+                pedal_move((int)(k >> 2), 0, percent);
+            else
+                led_pages_move(page, (int)(k >> 2), 0, percent);
+        }
+        return 1;
     } else if (!((tab == 3 && page == 1) || (tab == 2 && page == 0)) || !move) {
         return 0;
     }
@@ -460,37 +742,167 @@ int ui_drag(u32 message, const int *info, u32 unused, u32 tab)
     return 1;
 }
 
+/* ------------------------------------------------------------- LED pulse ---- */
+
+/* LED state 3 = "active": what the LED does is ACTIVE LED: PULSE 1 and 2 take the
+ * light from 100% down to 20% or 40% once per beat of the tap tempo and back to
+ * 100%, STATIC stays on, BLINK is on and off. The LEDs are only on or off (a shift
+ * register), so the light is made by switching them very fast: the scan routine
+ * runs once per millisecond and this runs just before it, with a sigma-delta count
+ * that decides on or off. The stock scan ignores state 3. */
+#define LED_PULSE      3
+#define LED_STATE      ((volatile u8 *)0x20004c78)          /* what each of the 6 channels shows */
+#define LED_ONLEVEL    ((volatile u8 *)0x20004c84)          /* pin level that lights it */
+#define LED_APPLIED    ((volatile u8 *)0x20004c8a)          /* what the scan drew last */
+#define SYS_MS         (*(volatile u32 *)0x20008ca4)        /* milliseconds since power on */
+#define led_pins       FW(void (*)(u32, u32, u32), 0x000268d4)  /* channel mask, level, 1 */
+#define PULSE_FULL     256u
+
+static struct pulse {
+    u32 phase, count;                  /* ms into the beat; the sigma-delta remainder */
+    u8 live, level;                    /* running; 0/1 what the pins show now, 2 unknown */
+} pulse[2];                            /* FS1 (channels 0 to 2) and FS2 (3 to 5) */
+static u32 pulse_ms;
+
+/* Called by the timer interrupt right before the stock LED scan */
+void pulse_scan(void)
+{
+    u32 now = SYS_MS, elapsed = now - pulse_ms, beat = TEMPO_NOW;
+    u32 level = led_level(), low = level ? PULSE_FULL * 2u / 5u : PULSE_FULL / 5u;   /* 40%, 20% */
+
+    pulse_ms = now;
+    if (beat < 100u)
+        beat = 100u;
+    for (u32 g = 0; g < 2u; g++) {
+        struct pulse *p = &pulse[g];
+        u32 mask = 0, high = 0, fresh = 0;
+
+        for (u32 i = 3u * g; i < 3u * g + 3u; i++) {
+            if (LED_STATE[i] != LED_PULSE)
+                continue;
+            mask |= 1u << i;
+            if (LED_ONLEVEL[i])
+                high |= 1u << i;
+            if (LED_APPLIED[i] != LED_PULSE) {   /* the stock scan draws it again */
+                LED_APPLIED[i] = LED_PULSE;      /* when the state changes */
+                fresh = 1;
+            }
+        }
+        if (!mask) {
+            p->live = 0;
+            continue;
+        }
+        if (!p->live || fresh) {
+            p->live = 1;
+            p->phase = 0;
+            p->count = 0;
+            p->level = 2;
+        } else {
+            p->phase += elapsed;
+            if (p->phase >= beat)
+                p->phase %= beat;
+        }
+        if (level == 3u)                       /* BLINK: on half a beat, off the other half */
+            p->count += p->phase * 2u < beat ? PULSE_FULL : 0u;
+        else if (level == 2u)                  /* STATIC: always on */
+            p->count += PULSE_FULL;
+        else
+            p->count += PULSE_FULL - p->phase * (PULSE_FULL - low) / beat;
+        u32 lit = p->count >= PULSE_FULL;
+        if (lit)
+            p->count -= PULSE_FULL;
+        if (lit == p->level)
+            continue;
+        p->level = (u8)lit;
+        if (high)
+            led_pins(high, lit, 1);
+        if (mask & ~high)
+            led_pins(mask & ~high, !lit, 1);
+    }
+}
+
 /* ------------------------------------------------------------- CTRL LED ---- */
 
 #define FS1_ALL    0x07
-#define FS1_RED    0x02
 #define LED_OFF    0
 #define LED_ON     1
 #define LED_FLASH  2
 #define DRAWN_OFF  0x4000u                    /* FS1_DRAWN: CTRL off is showing */
-#define DRAWN_ON   0x8000u                    /* on, added to the tap tempo */
+#define DRAWN_ON   0x8000u                    /* on is showing */
 
-/* Draws the FS1 LED while it is in the CTRL layer: fixed red when CTRL is off,
- * flashing red once per beat when on. Replaces the stock block that does this
- * and, like it, only redraws when something changes (now also the tempo). */
+/* Draws the FS1 LED while it is in the CTRL layer: fixed in the colour of FS1 LED
+ * (red) when CTRL is off, pulsing (in the tap tempo) when on. Replaces the stock
+ * block that does this and, like it, only redraws when something changes. */
 void fs1_draw(void)
 {
-    u32 half = 0, key = DRAWN_OFF;
+    u32 key = (CTRL_ON ? DRAWN_ON : DRAWN_OFF) | led_colour(LED_FS1);
 
-    if (CTRL_ON) {
-        half = TEMPO_NOW / 2u;
-        key = TEMPO_NOW | DRAWN_ON;
-    }
     if (FS1_DRAWN == key)
         return;
     FS1_DRAWN = (u16)key;
     set_led(FS1_ALL, LED_OFF, 0);
-    if (half) {
-        set_led(FS1_RED, LED_FLASH, 0);       /* restart the count so the new */
-        set_led(FS1_RED, LED_FLASH, (int)half); /* period starts right away */
-    } else {
-        set_led(FS1_RED, LED_ON, 0);
-    }
+    set_led((int)led_bits(LED_FS1), CTRL_ON ? LED_PULSE : LED_ON, 0);
+}
+
+/* ------------------------------------------------------------- FS2 HOLD --- */
+
+#define FS2_ALL    0x38
+#define FS2_CACHE  (*(volatile u32 *)0x2001362c)  /* LED routine: tempo last drawn, 0 after a change */
+#define ctrl1_get  FW(void (*)(u16 *), 0x00013b04)                /* on/off state of each CTRL */
+#define ctrl2_get  FW(void (*)(u16 *), 0x00013a08)
+#define ctrl3_get  FW(void (*)(u16 *), 0x00013a18)
+#define FS_CTRL1   0x0000d1e3                     /* what FS3 TAP does when set to CTRL 1, 2, 3 */
+#define FS_CTRL2   0x0000d241
+#define FS_CTRL3   0x0000d29f
+#define FS_TAP     0x0002b0fd                     /* what a click on FS2 did in that layer */
+
+/* The routine that a click on FS2 runs in the layer opened by holding FS2 (the
+ * stock code goes to the tap tempo): returns its address, in a Thumb call. */
+u32 fs2_layer_target(void)
+{
+    static const u32 target[4] = {FS_TAP, FS_CTRL1, FS_CTRL2, FS_CTRL3};
+
+    return target[fs2_hold()];
+}
+
+static int ctrl_is_on(u32 hold)               /* hold: 1 to 3 */
+{
+    u16 value = 0;
+
+    if (hold == 1)
+        ctrl1_get(&value);
+    else if (hold == 2)
+        ctrl2_get(&value);
+    else
+        ctrl3_get(&value);
+    return value != 0;
+}
+
+/* Draws the FS2 LED while it is in that layer, in the colour of FS2 LED (blue):
+ * flashing hard once per beat for TAP TEMPO (Hotone's); for a CTRL fixed when it is
+ * off and pulsing when it is on. Replaces the stock block, and like it redraws only
+ * when something changes (for the tap tempo, the tempo too). */
+void fs2_draw(void)
+{
+    u32 hold = fs2_hold(), tempo = TEMPO_NOW, colour = led_colour(LED_FS2) << 16;
+    u32 key = (hold == 0 ? tempo | DRAWN_ON : ctrl_is_on(hold) ? DRAWN_ON : DRAWN_OFF) | colour;
+    int bits = (int)led_bits(LED_FS2) << 3;
+
+    if (FS2_CACHE == key)
+        return;
+    FS2_CACHE = key;
+    set_led(FS2_ALL, LED_OFF, 0);
+    if (hold == 0)
+        set_led(bits, LED_FLASH, (int)(tempo / 2u));
+    else
+        set_led(bits, (key & 0xffffu) == DRAWN_ON ? LED_PULSE : LED_ON, 0);
+}
+
+/* The two places where the stock routine lights both LEDs white when nothing is
+ * held (it asks for 0x07 for FS1 and 0x38 for FS2): the colour is GLOBAL LED. */
+void led_idle(u32 mask, u32 state, u32 ms)
+{
+    set_led((int)(led_bits(LED_GLOBAL) << (mask == FS2_ALL ? 3 : 0)), (int)state, (int)ms);
 }
 
 /* ------------------------------------------------------------ HSM theme ---- */

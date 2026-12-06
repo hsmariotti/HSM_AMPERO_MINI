@@ -4,9 +4,11 @@
 
 **HSM STUDIO** is a free, unofficial custom firmware for the **Hotone Ampero
 Mini**, built from Hotone's official **V2.2** firmware. Made by a musician for
-other musicians, to unlock a few more tools in a great little pedal: **scenes**, a
+other musicians, to unlock a few more tools in a great little pedal: **scenes** (with a
+**SCENE SWITCH** that puts all four on the footswitches, or on an external one), a
 new screen theme, a **LATCH** mode for a latching amp footswitch, global tap tempo with
-a BPM button on the screen, global EQ and new LEDs.
+a BPM button on the screen, global EQ, an **FS2 HOLD** choice and **LEDs** whose
+colours and pulse you pick.
 
 ![HSM STUDIO home screen with four scenes on the Ampero Mini](images/screens/scene-2.png)
 
@@ -39,7 +41,7 @@ python3 firmware/build.py "Ampero Mini_firmware_V2.2.bin"
 | File | SHA-256 |
 |---|---|
 | Official `Ampero Mini_firmware_V2.2.bin` | `2928e3ca297cce1759944418cb91ce73a936a6b35032219086b652c3708c6f7c` |
-| `HSM_AMPERO_MINI_v1.0.bin` | `27858253758d5c9f205848be00b6498581d46718965dd01607816f6b47fb4536` |
+| `HSM_AMPERO_MINI_v1.0.bin` | `9dcb6072c5c13637ae92a5f57177fcc740e1f70b22548afbb49932cbb3f686e2` |
 
 ## Installing
 
@@ -62,9 +64,14 @@ python3 firmware/build.py "Ampero Mini_firmware_V2.2.bin"
 | Screen themes | seven | the same seven, plus **HSM** (navy and yellow) |
 | Boot animation | Hotone | **HSM Studio**, with the firmware version |
 | About screen | firmware version V2.2 | **HSM STUDIO v1.0** |
-| Footswitch LEDs, normal role | cyan | **white** |
-| LED of the CTRL layer on FS1 | green off, red on | **red off, red flashing at the tap tempo on** |
+| Footswitches in a preset with scenes | FS1 / FS2 tap: previous / next scene | the same, or with **SCENE SWITCH** **FS1 to FS4 = scenes 1 to 4** (an external pedal reaches scene 3 or 4) |
+| Footswitch LEDs, normal role | cyan | **white**, or the colour you pick (**GLOBAL LED**) |
+| LED of the layer opened by holding FS1 | green off, red on | **your FS1 LED colour (red), steady off, pulsing at the tap tempo on** |
+| LED of the layer opened by holding FS2 | blue, flashing | **your FS2 LED colour (blue)**, same flashing for TAP TEMPO |
+| Click on FS2 in that layer | tap tempo | **FS2 HOLD: TAP TEMPO, CTRL 1, CTRL 2 or CTRL 3** |
+| How an active LED looks | n/a | **ACTIVE LED: PULSE 1, PULSE 2, STATIC or BLINK** |
 | EXP/FS jack | EXP, Single FS, Dual FS | the same, plus **LATCH** (latching amp footswitch) |
+| GLOBAL › EXP/FS | one page | **four pages** (> and <) |
 | Tap tempo | follows each preset | PRESET as before, or **one GLOBAL tempo** |
 | BPM on the home screen | text only | **a button: tap it with your finger as a tap tempo** |
 | Global EQ | processed, but no screen on the Mini | **three pages of controls** |
@@ -81,7 +88,8 @@ colours on the pedal's LCD can look a little different.*
 
 A preset has **BASE** and up to **three more scenes**. Each scene has its own on/off
 of the effect blocks and its own parameter values, and is saved with the preset.
-Each one has a colour: both footswitch LEDs show it, and with the HSM theme **the
+Each one has a colour: both footswitch LEDs show it (or, with SCENE SWITCH, FS1 and FS2
+show BASE and scene 2, see below), and with the HSM theme **the
 whole interface changes colour with the current scene**, so one look at the floor
 tells you where you are on stage.
 
@@ -144,6 +152,34 @@ The interface follows the scene on every screen:
 In these presets the CTRL layer (hold FS1) and the TAP layer (hold FS2) are not
 available. **Presets without scenes work exactly as before.**
 
+### SCENE SWITCH: all four scenes on the footswitches
+
+**GLOBAL › EXP/FS › page 2 › SCENE SWITCH: ON** (default OFF) turns the footswitches
+of a preset with scenes into direct scene selectors, in every EXP/FS mode that has
+footswitches:
+
+| EXP/FS mode | FS1 | FS2 | External footswitch |
+|---|---|---|---|
+| DUAL FS | scene 1 (BASE) | scene 2 | FS3: scene 3, FS4: scene 4 |
+| SINGLE FS | scene 1 | scene 2 | scene 3 or 4, whichever **SCENE TAP** says |
+| LATCH (as FS3 or FS4) | scene 1 | scene 2 | scene 3 or 4, whichever **SCENE TAP** says |
+
+![SINGLE FS with SCENE SWITCH ON and SCENE TAP](images/screens/exp-fs-scene-switch.png)
+
+* **SCENE TAP: SCENE 3 / SCENE 4** appears only while SCENE SWITCH is ON in SINGLE FS or
+  LATCH mode.
+* A tap acts when you release. **Holding FS1 / FS2 still goes to the previous / next
+  preset.**
+* Asking for a scene that does not exist does nothing.
+* In EXP mode the page says **NEEDS A FS MODE**. Presets without scenes, and SCENE
+  SWITCH OFF, behave as before.
+
+**The LEDs with SCENE SWITCH ON:** FS1 shows the colour of BASE and FS2 the colour of
+scene 2 (FS2 is dark if there is no scene 2). The one that is active **pulses** at the
+tap tempo (see ACTIVE LED below). On scenes 3 and 4, reached from the external pedal,
+which has no LED, FS1 and FS2 **stay in the colours of scenes 1 and 2, steady**; only the
+colour of the screen changes to that of scene 3 or 4.
+
 ### Limits
 
 * Block models and their order belong to the whole preset. Giving a block another
@@ -168,16 +204,70 @@ Editor still sees firmware 2.2.
 |---|---|
 | ![HSM Studio boot animation](images/boot.gif) | ![About screen showing HSM STUDIO v1.0](images/screens/about.png) |
 
-### 2. New footswitch LEDs
+### 2. Footswitch LEDs, FS2 HOLD and the new EXP/FS pages
 
-In presets without scenes (in presets with scenes both LEDs show the scene colour):
+Everything below lives in **GLOBAL › EXP/FS**, which now has **four pages**: **>**
+(bottom right) goes to the next one and **<** goes back.
+
+| Page | What it has |
+|---|---|
+| 1 | Hotone's own settings (jack mode and so on), as before, plus **LATCH** |
+| 2 | **SCENE SWITCH**, **SCENE TAP** and **FS2 HOLD** |
+| 3 | **FS1 LED**, **FS2 LED**, **GLOBAL LED** |
+| 4 | **ACTIVE LED** |
+
+All of it is kept in the pedal's settings. A Factory Reset puts every option back to
+its default.
+
+**In presets without scenes** (in presets with scenes the LEDs show the scene colours):
 
 | Situation | Hotone V2.2 | HSM STUDIO |
 |---|---|---|
-| Normal footswitch role (home screen, tuner, drums) | 🔵 cyan | ⚪ **white** |
-| CTRL layer on FS1 (hold FS1), CTRL off | 🟢 green | 🔴 **red, steady** |
-| CTRL layer on FS1, CTRL on | 🔴 red, steady | 🔴 **red, flashing at the tap tempo** |
-| TAP layer on FS2 (hold FS2) | 🔵 blue, flashing | unchanged |
+| Normal footswitch role (home screen, tuner, drums) | 🔵 cyan | ⚪ **white** (**GLOBAL LED**) |
+| Layer opened by holding FS1, CTRL off | 🟢 green | 🔴 **red, steady** (**FS1 LED**) |
+| Same layer, CTRL on | 🔴 red, steady | 🔴 **pulsing at the tap tempo** (**ACTIVE LED**) |
+| Layer opened by holding FS2 | 🔵 blue, flashing | 🔵 **blue** (**FS2 LED**), flashing as before for TAP TEMPO |
+
+**Page 3: the colours.** Seven colours (RED, GREEN, BLUE, YELLOW, CYAN, PURPLE, WHITE):
+
+| Option | Changes | Default |
+|---|---|---|
+| FS1 LED | the LED of the layer opened by holding FS1 | RED |
+| FS2 LED | the LED of the layer opened by holding FS2 | BLUE |
+| GLOBAL LED | both LEDs when no footswitch is held | WHITE |
+
+![The LED colours on page 3](images/screens/exp-fs-led-colours.png)
+
+The scene colours of presets with scenes do not use these three options.
+
+**Page 4: ACTIVE LED.** How an *active* LED looks: the scene that is playing (with SCENE
+SWITCH), and a CTRL that is on in the FS1 layer (or in the FS2 layer, if FS2 HOLD is a CTRL).
+
+| Option | The LED |
+|---|---|
+| **PULSE 1** (default) | falls from 100% to 20% on every beat of the tap tempo, then jumps back to 100% |
+| **PULSE 2** | falls from 100% to 40% on every beat |
+| **STATIC** | stays on, no pulse |
+| **BLINK** | hard on and off, half a beat each |
+
+![ACTIVE LED on page 4](images/screens/exp-fs-active-led.png)
+
+The LEDs of the pedal are on or off only, so the pulse is made by switching them very
+fast. If you ever see flicker, STATIC and BLINK do not use it. **TAP TEMPO** (see below)
+always blinks hard, whatever ACTIVE LED says.
+
+**Page 2: FS2 HOLD.** In a preset **without scenes**, holding FS2 opens a layer, as
+Hotone made it, where a click on FS2 is the tap tempo. **FS2 HOLD** chooses what that click
+does, in **any** EXP/FS mode:
+
+| FS2 HOLD | A click on FS2 in that layer | LED of FS2 |
+|---|---|---|
+| TAP TEMPO (default) | tap tempo, as Hotone | flashes hard at the tempo |
+| CTRL 1, CTRL 2 or CTRL 3 | switches that CTRL, like any other footswitch assigned to it | steady when off, pulsing when on |
+
+![FS2 HOLD set to CTRL 2](images/screens/exp-fs-fs2-hold.png)
+
+In a preset with scenes, holding FS2 still goes to the next preset.
 
 ### 3. Global EQ
 
@@ -270,12 +360,14 @@ official file. This recovery has not been tested with a broken firmware.
 
 * **Emulator:** the firmware's own routines were run on a computer: scenes by
   touching the screen and the footswitches, and everything else compared with the
-  official V2.2 (package layout and every changed byte, LEDs, LATCH mode, tap tempo, the BPM button,
-  global EQ screens and limits, theme). The screens above come from the same
+  official V2.2 (package layout and every changed byte, LEDs and their options, SCENE
+  SWITCH, FS2 HOLD, LATCH mode, tap tempo, the BPM button, global EQ screens and limits,
+  theme). The screens above come from the same
   emulator. Hardware and the audio processor are simulated.
 * **Real pedal:** the author has flashed this exact v1.0 on an Ampero Mini and
-  approved it, scenes included. LATCH mode, global tap tempo and global EQ are still
-  waiting for specific confirmation on hardware.
+  approved it, scenes included. LATCH mode and SCENE SWITCH with a real external
+  footswitch, global tap tempo and global EQ are still waiting for specific
+  confirmation on hardware.
 
 News and reports: the repository's
 [Issues](https://github.com/hsmariotti/HSM_AMPERO_MINI/issues).

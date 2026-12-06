@@ -185,9 +185,11 @@
 
         hook hook_next                  @ ">" button (0x45E7E): r6 = screen state
         ldrb r0, [r6, #2]
+        cmp r0, #2
+        beq 2f                          @ EXP/FS: pages 1 to 4
         cbnz r0, 1f                     @ another tab
-        ldrb r0, [r6, #3]
-        cmp r0, #3                      @ I/O pages 1 to 3: one forward
+2:      ldrb r0, [r6, #3]
+        cmp r0, #3                      @ I/O (pages 1 to 4) and EXP/FS: one forward
         bhs 1f
         adds r0, #1
         strb r0, [r6, #3]
@@ -198,19 +200,23 @@
         bx lr
 
         hook hook_exp                   @ drawing of the EXP/FS tab (0x1763A): r5 = state
-        ldrb r0, [r5, #3]
-        cbnz r0, 1f
-        ldrh.w r0, [sp, #0x88]          @ jack mode
-        cmp r0, #3
-        blo 1f
         push {r4, lr}
-        bl ui_draw_amp
+        bl ui_draw_exp                  @ LATCH mode and page 2 are drawn there
+        cbz r0, 1f
         pop {r4, lr}
-        addr lr, 0x00017A71
+        addr lr, 0x00017A71             @ end of the drawing
         bx lr
-1:      ldrb r0, [r5, #3]               @ replaced instructions
+1:      pop {r4, lr}
+        ldrb r0, [r5, #3]               @ replaced instructions
         cmp r0, #0
         bx lr
+
+        hook exp_arrow                  @ the stock ">" text of the EXP/FS tab (0x1765E)
+        adr r1, 1f
+        bx lr
+        .balign 4
+1:      .asciz ">"
+        .balign 4
 
         hook hook_drag                  @ drag (0x45F72): r0 = msg, r4 = data, r7 = tab
         push {r0, r1, r2, r3, r4, lr}
@@ -238,6 +244,26 @@
         bl scene_loaded
         pop {r0, r1, r2, r3, r4, lr}
         jump 0x000213A9                 @ the replaced call goes on
+
+@ ---------------------------------------------------------------- FS2 HOLD ---
+@ A click on FS2 in the layer that holding it opens (0x267A2, which was
+@ "b.w 0x2B0FC", the tap tempo). r0 and r1 are the tap's arguments; the CTRL
+@ routines ignore them. lr is already the caller's.
+        hook fs2_layer
+        push {r0, r1, r2, lr}
+        bl fs2_layer_target
+        mov r2, r0
+        pop {r0, r1, r3, lr}
+        bx r2
+
+@ The LED scan (0x19B2C, once per millisecond, from the timer interrupt): the
+@ pulsing LEDs (state 3) are drawn first; the scan itself ignores that state.
+        hook led_scan
+        push {r0, r1, r2, r3, r4, lr}
+        bl pulse_scan
+        pop {r0, r1, r2, r3, r4, lr}
+        push.w {r4, r5, r6, r7, r8, r9, r10, r11, r12, lr}   @ replaced instruction
+        jump 0x00019B31
 
 @ ----------------------------------------------------------------- scenes ----
         hook fs_entry                   @ start of FS_Process (0xD3B4): r0 = key message

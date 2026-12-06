@@ -19,6 +19,7 @@ What it changes (every patch checks the original bytes first):
   * LEDs: home screen (and tuner, drums) white instead of cyan; CTRL layer on
     FS1 fixed red when off and flashing red at the tap tempo when on.
   * AMP mode in GLOBAL > EXP/FS, for a latching amp footswitch.
+  * EXP/FS page 2: SCENE SWITCH (DUAL FS) and SCENE TAP (SINGLE FS, LATCH).
   * Global tap tempo, GLOBAL > Display, page 2.
   * Global EQ screens, GLOBAL > I/O, pages 2 to 4. The CTRL 2 / CTRL 3 states
     move out of the memory they shared with the EQ and go back to off on every
@@ -65,6 +66,9 @@ SHOW_PRESET = 0x1F11C                 # ROM: writes a preset on the home screen
 SHOW_PRESET_CALLS = (0x1F562, 0x1F64E, 0x1F69A, 0x1F6B0, 0x47146)
 FS1_HELD = 0x196E4                    # ROM: block that draws FS1 in the CTRL layer
 FS1_HELD_SHA256 = "2f61eb05d3bc8db3"  # start of the sha256 of the original block
+FS2_CLICK = 0x267A2                   # ROM: "b.w tap tempo" of FS2 in the layer that holding it opens
+FS2_HELD = 0x19766                    # ROM: block that draws FS2 in that layer (flashing blue)
+FS2_HELD_SHA256 = "7d4654a8b4ae9e5c"  # start of the sha256 of the original block
 
 CTRL_STRUCT = 0x20008700              # base used by Get/SetCTRL2_FS and CTRL3_FS
 STRING_TABLE = 0x800022DC             # 9 pointers (one per language) per text id
@@ -78,7 +82,8 @@ JACK_BOOT_CHECK = 0x16D2A             # ROM: the same range check at boot
 STUBS = ("amp_key", "tap_entry", "ui_display_tail", "exp_report", "exp_dump",
          "theme_bar_props", "hook_io", "hook_next", "hook_exp", "hook_drag",
          "hook_tap", "preset_reset", "fs_entry", "save_entry", "led_entry",
-         "home_entry", "scene_import_load", "scene_default", "scene_preset_shown")
+         "home_entry", "scene_import_load", "scene_default", "scene_preset_shown",
+         "exp_arrow", "fs2_layer", "led_scan", "led_idle")
 
 
 # ---------------------------------------------------------------- Thumb-2 -----
@@ -210,6 +215,15 @@ def build(source):
     hook(0x1726A, halves(0xA801) + branch(0x1726C, 0x13EB0, True), "hook_io", True, pad=1)
     hook(0x45E7E, halves(0x78B0, 0x2801), "hook_next", True)
     hook(0x1763A, halves(0x78E8, 0x2800), "hook_exp", True)
+    # the right arrow of EXP/FS page 1 shows ">" (the stock text there is empty)
+    hook(0x1765E, bytes.fromhex("aff23c01"), "exp_arrow", True)
+    # FS2 HOLD: a click on FS2 in the layer that holding it opens
+    hook(FS2_CLICK, branch(FS2_CLICK, 0x2B0FC, False), "fs2_layer", False)
+    # pulsing LEDs (state 3) are drawn at the start of the LED scan
+    hook(0x19B2C, bytes.fromhex("2de9f05f"), "led_scan", False)
+    # GLOBAL LED: the white of both LEDs when nothing is held
+    hook(0x196D0, branch(0x196D0, 0x28204, True), "led_idle", True)
+    hook(0x19746, branch(0x19746, 0x28204, True), "led_idle", True)
     hook(0x45F72, halves(0xF8DF, 0xA210), "hook_drag", True)
     hook(0x45F26, branch(0x45F26, 0x167D8, True), "hook_tap", True)
     # preset load: CTRL 2 and CTRL 3 back to off, scenes told
@@ -254,6 +268,14 @@ def build(source):
     old = read(FS1_HELD, len(new))
     assert hashlib.sha256(old).hexdigest().startswith(FS1_HELD_SHA256), "unexpected LED routine"
     patch(FS1_HELD, old, new)
+
+    # layer opened by holding FS2: the stock block that draws FS2 is replaced by a call
+    # to fs2_draw (ldr r0,=fs2_draw; blx r0; b end, with the word where the ldr reads it)
+    new = (halves(0x4801, 0x4780, 0xE012) + word(symbols["fs2_draw"] | 1) + halves(*[NOP] * 17))
+    old = read(FS2_HELD, len(new))
+    assert len(new) == 44 and hashlib.sha256(old).hexdigest().startswith(FS2_HELD_SHA256), \
+        "unexpected LED routine"
+    patch(FS2_HELD, old, new)
 
     # About screen: "HSM STUDIO vX.Y" in place of "Firmware Version V2.2" (the
     # version Ampero Editor reads over USB comes from elsewhere and is unchanged)

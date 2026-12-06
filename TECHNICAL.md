@@ -27,7 +27,7 @@ data.
 
 | Address | Content |
 |---|---|
-| `0x80095000` | code compiled from `hsm.c`, `hsm.s` and `scenes.c` |
+| `0x80093000` | code compiled from `hsm.c`, `hsm.s` and `scenes.c` (about 19 KB, room up to `0x80099000`) |
 | `0x80099000` | theme tables and pictures, including the scene palettes |
 | `0x8009F000` | the CTRL 2 and CTRL 3 states |
 | `0x8009F800` | the name shown on the About screen |
@@ -42,7 +42,7 @@ data.
 | `0x27866`, `0x2F51E` | the editor keeps seeing jack modes 0 to 2 | `exp_report`, `exp_dump` |
 | `0x7432` | value bar colours | `theme_bar_props` |
 | `0x1726A` | drawing of the I/O tab (EQ pages) | `hook_io` |
-| `0x45E7E` | `>` button | `hook_next` |
+| `0x45E7E` | `>` button (I/O pages 1 to 4, EXP/FS pages 1 to 4) | `hook_next` |
 | `0x1763A` | drawing of the EXP/FS tab (LATCH mode) | `hook_exp` |
 | `0x45F72`, `0x45F26` | drag and tap on a row | `hook_drag`, `hook_tap` |
 | `0x22E9C` | preset load: CTRL 2 / 3 off, scenes loaded | `preset_reset` |
@@ -59,8 +59,13 @@ data.
 | `0x27838`, `0x16D2A` | jack modes 3 and 4 accepted | |
 | `0x1768A`, `0x17290` | MODE bar with four positions; `>` on I/O page 1 | |
 | `0x13A14`, `0x13A24`, `0x2727C`, `0x272DC` | new home of the CTRL 2 / 3 states | |
-| `0x196CE`, `0x19744` | cyan LEDs become white | |
-| `0x196E4` (48 bytes) | LED of the CTRL layer on FS1 | `fs1_draw` |
+| `0x196CE`, `0x19744` | cyan LEDs become white (the stock default of both LEDs) | |
+| `0x196D0`, `0x19746` | the call that draws both LEDs idle: replaced by the GLOBAL LED colour | `led_idle` |
+| `0x196E4` (48 bytes) | LED of the layer opened by holding FS1 | `fs1_draw` |
+| `0x19766` (44 bytes) | LED of the layer opened by holding FS2 | `fs2_draw` |
+| `0x267A2` | click on FS2 in that layer: FS2 HOLD (stock: tap tempo) | `fs2_layer` |
+| `0x19B2C` | start of the LED scan (once per millisecond, from the timer interrupt): the pulse | `led_scan` |
+| `0x1765E` | the right arrow of EXP/FS page 1 | `exp_arrow` |
 | `0x16790` and string 0x3D | About screen | |
 
 The theme patches (colour table with an eighth row, keyboard keys, settings check,
@@ -88,6 +93,32 @@ Display field, background painting, lower fields of the home screen) are in
   the settings that a factory reset clears and the Mini does not use.
 * The theme's dark pictures are repainted in memory with reversible colour swaps
   when the theme is selected, and restored when another theme is chosen.
+* The EXP/FS options live in that same part of the settings (`0x20008952`): one 16-bit
+  word with a magic number (`0x5343`), laid out like this:
+
+| Bits | Option |
+|---|---|
+| 0 | SCENE SWITCH |
+| 1 to 3 | FS1 LED (0 = factory, else colour + 1) |
+| 4 | SCENE TAP (0 = scene 3, 1 = scene 4) |
+| 5, 6 | FS2 HOLD (0 = TAP TEMPO, 1 to 3 = CTRL 1 to 3) |
+| 7, 8 | ACTIVE LED (0 = PULSE 1, 1 = PULSE 2, 2 = STATIC, 3 = BLINK) |
+| 10 to 12 | FS2 LED |
+| 13 to 15 | GLOBAL LED |
+
+## LED pulse
+
+* The LED driver turns six channels (three colours for each footswitch) on and off through
+  a 32-bit shift register, scanned once per millisecond. Its state 3 is new: "active".
+* `pulse_scan` runs first in each scan, once per millisecond. For each footswitch it
+  keeps the position inside the current beat of the tap tempo (`TEMPO_NOW`) and a
+  sigma-delta accumulator: the duty cycle falls from 100% to the low value of the
+  chosen ACTIVE LED (20% or 40%) during the beat, and the accumulator decides, each
+  millisecond, whether the LED is on. The pins are written only when that level changes,
+  with the stock pin routine. STATIC and BLINK use the same accumulator with a constant
+  or a square duty cycle.
+* The stock scan sees state 3 as already drawn. When an LED leaves it, the stock scan
+  draws the LED again.
 
 ## Changing and rebuilding
 
