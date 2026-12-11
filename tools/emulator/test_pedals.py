@@ -282,14 +282,15 @@ FS2_FUNCTION, TAP, TEMPO = 0x26794, 0x2b0fc, 0x20008bf2   # FS2 on the home scre
 
 def led(p, base):
     """The footswitch LED (base 0: FS1, 3: FS2) as the LED routine left it: "B" steady,
-    "B*250" strong blinking with a half period of 250 ms, "B~" active (pulses, steady or blinks, depending on ACTIVE LED), "GRB" white."""
+    "B*250" strong blinking with a half period of 250 ms, "B~" active (pulses, steady or blinks, depending on ACTIVE LED),
+    "B^" tap tempo light that follows TAP LED (pulses or steady), "GRB" white."""
     c = p.c
     state, times = struct.unpack_from("<I", c.rom, 0x28254)[0], struct.unpack_from("<I", c.rom, 0x28258)[0]
     out = []
     for i, colour in enumerate("GRB"):
         status = c.rd(state + base + i, 1)
         if status:
-            out.append(colour + ("*%d" % c.rd(times + 4 * (base + i), 4) if status == 2 else "~" if status == 3 else ""))
+            out.append(colour + ("*%d" % c.rd(times + 4 * (base + i), 4) if status == 2 else "~" if status == 3 else "^" if status == 4 else ""))
     names = sorted({x[1:] for x in out})
     return "".join(x[0] for x in out) + (names[0] if len(names) == 1 else "")
 
@@ -595,6 +596,7 @@ def led_pages(p):
     p.finger(*RIGHT_ARROW)
     p.ms(200)
     check(p.page() == 3, "and does not go past 4")
+    tap_led_menu(p)
 
     def level():
         return p.value() >> LED_SHIFT & 7
@@ -646,6 +648,118 @@ def led_pages(p):
     check(p.value() == 1 | 1 << 4 | 3 << HOLD_SHIFT | 2 << LED_SHIFT | 4 << 1 | 5 << 10 | 6 << 13,
           "all the options coexist in the same value: %x" % p.value())
     p.option()
+
+
+TAP_WORD = 0x20008956                                 # TAP LED: 0x5400 + mode
+
+
+def tap_led_menu(p):
+    """Row 2 of page 4. Called with page 4 open; leaves TAP LED as it found it."""
+    c = p.c
+    options = p.value()
+    c.wr(TAP_WORD, 0, 2)
+    seen = p.seen()
+    check("TAP LED" in seen and "BLINK" in seen, "page 4 also has TAP LED, BLINK by default: %s" % seen)
+    c.wr(SAVE, 0, 4)
+    p.finger(*ROW1_RIGHT)
+    p.ms(200)
+    check(c.rd(TAP_WORD, 2) == 0, "BLINK is the end of the scale, nothing stored: %x" % c.rd(TAP_WORD, 2))
+    for want, mode in (("STATIC", 2), ("PULSE 2", 1), ("PULSE 1", 0)):
+        c.wr(SAVE, 0, 4)
+        p.finger(*ROW1_LEFT)
+        p.ms(200)
+        check(c.rd(TAP_WORD, 2) == 0x5400 | mode and want in p.seen(), "TAP LED to the left: %s: %x" % (want, c.rd(TAP_WORD, 2)))
+    p.finger(*ROW1_LEFT)
+    p.ms(200)
+    check(c.rd(TAP_WORD, 2) == 0x5400, "and does not go past PULSE 1")
+    for want, mode in (("PULSE 2", 1), ("STATIC", 2), ("BLINK", 3)):
+        p.finger(*ROW1_RIGHT)
+        p.ms(200)
+        check(c.rd(TAP_WORD, 2) == 0x5400 | mode and want in p.seen(), "TAP LED to the right: %s" % want)
+    for percent, mode in ((0, 0), (33, 1), (50, 2), (100, 3), (0, 0)):
+        p.drag(1, percent)
+        check(c.rd(TAP_WORD, 2) == 0x5400 | mode, "TAP LED dragged to %d%%: mode %d: %x" % (percent, mode, c.rd(TAP_WORD, 2)))
+    c.wr(SAVE, 0, 4)
+    p.drag(1, 50)
+    check(c.rd(SAVE, 4) == 10, "a change asks to store the settings")
+    check(p.value() == options, "TAP LED does not touch the other options: %x %x" % (p.value(), options))
+    for garbage in (0xffff, 0x1234, 0x5404, 0x5502):
+        c.wr(TAP_WORD, garbage, 2)
+        seen = p.seen()
+        check("BLINK" in seen and "STATIC" not in seen, "anything else in the word (%x) reads as BLINK: %s" % (garbage, seen))
+    c.wr(TAP_WORD, 0, 2)
+
+
+def tap_led_light(p):
+    c = p.c
+    part("TAP LED on the FS2 LED while it shows the tap tempo")
+    saved = c.rd(SYS_MS, 4)
+    redraw = lambda: (c.wr(0x20006178, 0xff, 2), c.wr(0x2000617a, 0xff, 2), c.wr(0x2001362c, 0, 4))
+    for ch in range(6):
+        c.wr(LED_ONLEVEL + ch, 0, 1)
+    p.mode(DUAL)
+    c.wr(TEMPO, 500, 2)
+    ch = 5                                                # FS2 blue
+    for word, name in ((0x5400, "PULSE 1"), (0x5401, "PULSE 2"), (0x5402, "STATIC"), (0x5403, "BLINK"), (0, "factory")):
+        for active in (0, 3):                             # ACTIVE LED must not matter
+            p.option(hold=0, led=active)
+            c.wr(TAP_WORD, word, 2)
+            c.wr(LAYER_FS2, 0, 4)
+            redraw()
+            check(leds(p) == "GRB", "%s: outside the layer the LED is idle white: %s" % (name, leds(p)))
+            run_scan(p, 3, start=500)
+            c.wr(LAYER_FS2, 1, 4)
+            got = leds(p)
+            blink = name in ("BLINK", "factory")
+            check(got == ("B*250" if blink else "B^"), "%s, ACTIVE LED %d: the LED routine sets %s" % (name, active, got))
+            line, _ = run_scan(p, 1000, start=1000)
+            on = [1 if row[ch] else 0 for row in line]
+            check(not any(row[3] or row[4] for row in line), "%s: green and red of FS2 stay off" % name)
+            first = on[:500]
+            tail, mean = sum(first[-25:]) / 25, sum(first) / 500
+            if name in ("PULSE 1", "PULSE 2"):
+                low = 0.2 if name == "PULSE 1" else 0.4
+                check(sum(first[:25]) / 25 >= 0.95, "%s: starts at 100%%" % name)
+                check(low - 0.05 <= tail <= low + 0.16, "%s: ends near %.0f%%: %.2f" % (name, low * 100, tail))
+                check(abs(mean - (1 + low) / 2) <= 0.04, "%s: mean %.2f" % (name, mean))
+                check(sum(on[500:525]) >= 24, "%s: the next beat starts at 100%% again" % name)
+            elif name == "STATIC":
+                check(all(on), "STATIC: lit all the time: %.3f" % (sum(on) / 1000))
+            else:
+                check(250 <= sum(on) <= 750 and any(not any(on[i:i + 200]) for i in range(800))
+                      and any(all(on[i:i + 200]) for i in range(800)), "%s: Hotone's hard blink: %d ms lit" % (name, sum(on)))
+            # a new tempo: the LED follows it
+            c.wr(TEMPO, 800, 2)
+            got = leds(p)
+            check(got == ("B*400" if blink else "B^"), "%s at 800 ms: %s" % (name, got))
+            if name in ("PULSE 1", "PULSE 2"):
+                line, _ = run_scan(p, 800, start=3300)
+                on = [1 if row[ch] else 0 for row in line]
+                check(sum(on[:40]) >= 37 and sum(on[:200]) > sum(on[-200:]) + 40,
+                      "%s: a new tap starts a new beat, as long as the new tempo: %d %d" % (name, sum(on[:200]), sum(on[-200:])))
+            c.wr(TEMPO, 500, 2)
+            # leaving the layer: Hotone's scan takes the LED back
+            c.wr(LAYER_FS2, 0, 4)
+            check(leds(p) == "GRB", "%s: back to idle white: %s" % (name, leds(p)))
+            line, _ = run_scan(p, 50, start=6000)
+            check(all(row[3] == 1 and row[4] == 1 and row[5] == 1 for row in line[5:]), "%s: and stays lit steady" % name)
+    # a CTRL on FS2 HOLD keeps following ACTIVE LED, whatever TAP LED says
+    for word in (0x5400, 0x5402, 0x5403):
+        p.option(hold=1, led=0)
+        c.wr(TAP_WORD, word, 2)
+        c.wr(CTRL1_STATE, 1, 2)
+        c.wr(LAYER_FS2, 1, 4)
+        redraw()
+        got = leds(p)
+        check(got == "B~", "CTRL 1 on with TAP LED %x: ACTIVE LED rules: %s" % (word, got))
+        c.wr(CTRL1_STATE, 0, 2)
+        check(leds(p) == "B", "CTRL 1 off: steady: %s" % leds(p))
+        c.wr(LAYER_FS2, 0, 4)
+        redraw()
+        leds(p)
+    c.wr(TAP_WORD, 0, 2)
+    p.option()
+    c.wr(SYS_MS, saved, 4)
 
 
 def pulse_levels(p):
@@ -952,6 +1066,7 @@ def main():
     led_colours(p)
     pulse_engine(p)
     pulse_levels(p)
+    tap_led_light(p)
     behaviour(p)
     print("%d checks, %d failures" % (checks, len(fails)))
     for what in fails:

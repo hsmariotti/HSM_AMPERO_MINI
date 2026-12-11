@@ -120,6 +120,7 @@ our code, because a window that was deleted still receives notices from its chil
 | Scenes: which exist, block on/off per scene, names, colours | inside the preset, offset `0x154` (26 bytes) | Saved with the preset by the stock code. It lives in the parameter rows of the drum, looper and tuner blocks, which have no parameters, so the stock firmware neither reads nor writes them |
 | Scenes: parameter values of scenes 2–4 | flash sector `0x786000 + preset × 0x1000` (886 bytes) | Area the stock firmware never uses; erased by a factory reset together with the presets |
 | SCENE SWITCH, SCENE TAP, FS2 HOLD, ACTIVE LED, LED colours | one 16-bit word at `0x20008954` with magic `0x5343` at `0x20008952` | Part of the global settings the Mini does not use, so it is saved and restored with them and cleared by a factory reset |
+| TAP LED | one 16-bit word at `0x20008956`: `0x5400` + mode (anything else reads as BLINK) | Same area, own word because the options word is full |
 | Global tap tempo | `0x2000894e` with magic `0x5447` at `0x2000894c` | Same area |
 | "HSM theme already switched on once" | mark `0x4d48` at `0x20008950` | Same area |
 | CTRL 2 and CTRL 3 on/off | `0x8009F000`, `0x8009F002` | Moved out of the memory shared with the global EQ |

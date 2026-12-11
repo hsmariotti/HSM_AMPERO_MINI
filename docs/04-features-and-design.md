@@ -129,7 +129,7 @@ GLOBAL › EXP/FS grew from one page to four. `SCR_PAGE` is 0-based (page 1 = 0)
 | 1 | stock, or `draw_amp` in LATCH mode | Hotone's EXP/FS settings; MODE bar has four positions (EXP, SINGLE FS, DUAL FS, **LATCH**) |
 | 2 | `draw_pedals` | SCENE SWITCH, SCENE TAP (only in SINGLE FS/LATCH with the switch on), FS2 HOLD |
 | 3 | `draw_led_pages(2)` | FS1 LED, FS2 LED, GLOBAL LED |
-| 4 | `draw_led_pages(3)` | ACTIVE LED |
+| 4 | `draw_led_pages(3)` | ACTIVE LED, TAP LED |
 
 Mechanics: the hook `hook_exp` (`0x1763A`) lets our code draw instead of the stock one for
 pages ≥ 2 and for LATCH mode; `hook_next` (`0x45E7E`) makes the `>` button go through the four
@@ -169,10 +169,10 @@ breathes in time with the tempo.
 millisecond from a timer interrupt; our function runs first. For each footswitch (channels
 0–2 and 3–5) it:
 
-1. looks for channels in the new **state 3**; if none, resets;
+1. looks for channels in the new **state 3** (active) or **state 4** (tap tempo light); if none, resets;
 2. keeps `phase`, the millisecond position inside the current beat (`TEMPO_NOW`, minimum
    100 ms);
-3. computes the wanted duty cycle: PULSE 1 falls linearly from 100 % to 20 % during the beat,
+3. computes the wanted duty cycle from ACTIVE LED (state 3) or TAP LED (state 4): PULSE 1 falls linearly from 100 % to 20 % during the beat,
    PULSE 2 to 40 %, STATIC is 100 %, BLINK is 100 % for the first half of the beat and 0 for
    the second;
 4. adds the duty (0–256) to a **sigma-delta accumulator**; the LED is on in this millisecond if
@@ -188,6 +188,14 @@ instructions per millisecond; STATIC and BLINK use the same accumulator so there
 and **TAP TEMPO's own hard flash** (stock state 2) is untouched. If flicker is ever visible, STATIC
 and BLINK do not use PWM.
 
+**TAP LED** (added after the first v1.0 round). The light of the tap tempo used to ignore every
+option. Now it has the same four choices in its own word (`0x20008956`, `0x5400` + mode;
+anything else reads as BLINK, which is also the factory value). BLINK keeps the stock flash
+(state 2) exactly as before; PULSE 1, PULSE 2 and STATIC use state 4, which `pulse_scan` handles
+like state 3 but with TAP LED's value. `fs2_draw` zeroes `LED_APPLIED` for the channel after
+drawing state 4 so that every new tap starts a new beat. The stock scan skips every state
+above 2, so no stock code had to change.
+
 ---
 
 ## FS2 HOLD
@@ -197,7 +205,7 @@ In a preset **without scenes**, holding FS2 opens a layer where a click on FS2 i
 toggle CTRL 1, 2 or 3 (as if a footswitch were assigned to them). Hook `fs2_layer` at
 `0x267A2` replaces the stock `b.w` to the tap-tempo routine with a jump to the address returned
 by `fs2_layer_target()` (one of four stock routines: tap tempo or the CTRL 1/2/3 toggles).
-`fs2_draw` draws the FS2 LED for that layer: hard flash for TAP TEMPO, steady/pulsing (ACTIVE LED)
+`fs2_draw` draws the FS2 LED for that layer: what TAP LED says for TAP TEMPO (stock hard flash by default), steady/pulsing (ACTIVE LED)
 for the CTRLs depending on whether the CTRL is on (`ctrl1_get/ctrl2_get/ctrl3_get` read the
 states). A fourth CTRL was planned and dropped because Ampero Editor does not know a CTRL 4.
 

@@ -106,6 +106,11 @@ Display field, background painting, lower fields of the home screen) are in
 | 10 to 12 | FS2 LED |
 | 13 to 15 | GLOBAL LED |
 
+* **TAP LED** has its own 16-bit word at `0x20008956` (the options word has no free bits left),
+  saved and cleared with the rest of that area. It holds `0x5400` plus the mode (0 = PULSE 1,
+  1 = PULSE 2, 2 = STATIC, 3 = BLINK); anything else, such as a pedal that never saved it or
+  a factory reset, reads as BLINK.
+
 ## LED pulse
 
 * The LED driver turns six channels (three colours for each footswitch) on and off through
@@ -117,8 +122,11 @@ Display field, background painting, lower fields of the home screen) are in
   millisecond, whether the LED is on. The pins are written only when that level changes,
   with the stock pin routine. STATIC and BLINK use the same accumulator with a constant
   or a square duty cycle.
-* The stock scan sees state 3 as already drawn. When an LED leaves it, the stock scan
-  draws the LED again.
+* State 4 is the same thing for the tap tempo light and follows TAP LED instead of ACTIVE
+  LED; TAP LED's BLINK is not ours, it is the stock flash (state 2). `fs2_draw` restarts the
+  beat when it draws state 4, so a new tap starts a new beat.
+* The stock scan sees states 3 and 4 as already drawn. When an LED leaves them, the stock
+  scan draws the LED again.
 
 ## Changing and rebuilding
 

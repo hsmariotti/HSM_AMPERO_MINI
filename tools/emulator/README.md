@@ -53,7 +53,7 @@ delete the old `.bin` so that it is rebuilt.
 Run them **one at a time** (they share temporary disassembler files named after the process
 id, so parallel runs from separate copies work too, but they slow each other down). Every suite
 exits non-zero on a failure. The last column is the result on the released v1.0, built from the
-official V2.2 (SHA-256 `9dcb6072…86e2`).
+official V2.2 (SHA-256 `e9151fff…97e3`).
 The structure, LED, fields and features suites take seconds; the theme suite about a minute and a
 half; the scene, pedal and navigation suites several minutes each (the navigation suite took about
 14 minutes while five suites were running at once).
@@ -68,7 +68,7 @@ half; the scene, pedal and navigation suites several minutes each (the navigatio
 | `test_scenes.py` | Scenes: buttons, footswitches, values per scene, the scene menu, save and reload against a simulated flash, LEDs, interface colour | 99 checks, 0 failures |
 | `test_navigation.py` | Real touches on CTRL/EXP, DRUM, GLOBAL, EDIT and back, with the real stack size; editing a scene and saving. The test that reproduces the freeze described in the lessons | 45 ok, 0 failed |
 | `test_bpm.py` | The BPM text as a tap-tempo button | 27 checks, 0 failures |
-| `test_pedals.py` | SCENE SWITCH, SCENE TAP, FS2 HOLD, LED colours and ACTIVE LED through real touches on GLOBAL > EXP/FS, and what each footswitch does | 434 checks, 0 failures |
+| `test_pedals.py` | SCENE SWITCH, SCENE TAP, FS2 HOLD, LED colours, ACTIVE LED and TAP LED through real touches on GLOBAL > EXP/FS, and what each footswitch does | 546 checks, 0 failures |
 
 Optional pictures: `python3 -B screens.py` redraws the interface screens and the scene screens
 from the built firmware (about 15 minutes, needs ImageMagick). They are renders of the

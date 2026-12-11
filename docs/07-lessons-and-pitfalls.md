@@ -72,7 +72,7 @@ nothing.**
   caches), as `led_redraw()` does.
 * **Brightness is software PWM.** It was *not tested on a real LED* for flicker. STATIC and BLINK
   do not use it; users with a visible flicker should use them.
-* **TAP TEMPO's flash is hard on purpose** (stock state 2) and ignores ACTIVE LED.
+* **TAP TEMPO's flash is hard on purpose** (stock state 2) and ignores ACTIVE LED. Its own choice is TAP LED (state 4 for the pulses); BLINK there keeps the stock flash and is the factory value. The options word had no free bit, so TAP LED has its own word with a tag in the high byte, which makes an unsaved or erased word read as the default.
 * Scenes 3 and 4 are reached from the external jack, which has no LED; FS1 and FS2 keep the colours
   of scenes 1 and 2, steady. A first version painted both LEDs with the colour of scene 3/4 and was
   corrected by the tester.

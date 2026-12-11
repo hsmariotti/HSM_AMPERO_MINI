@@ -154,6 +154,15 @@ Flashed and approved as the **final v1.0**: `9dcb6072c5c13637ae92a5f57177fcc740e
   ([release process](06-release-process.md)).
 * This documentation set was added so that anyone can continue the work.
 
+## Step 11. TAP LED (Dec 11)
+
+The author asked to choose how the tap tempo light looks: PULSE 1, PULSE 2, STATIC or BLINK, as
+for ACTIVE LED. It became the second row of page 4 of GLOBAL › EXP/FS. The tap tempo light got
+its own LED state (4) next to the "active" one, the options word got a companion word because
+it had no free bit, and the default, BLINK, is Hotone's own flash so nothing changes by
+default ([docs/04](04-features-and-design.md#led-pulse-active-led)). The pedal suite grew from
+434 to 546 checks. Released under the same version name: `e9151fff5d83114e4ee8d9a737b56c2767afbe2aff06e18fb2cb5f8e7dce97e3`.
+
 ## Builds, in order
 
 | SHA-256 (start) | What | State |
@@ -161,4 +170,5 @@ Flashed and approved as the **final v1.0**: `9dcb6072c5c13637ae92a5f57177fcc740e
 | `b5850f85…` (earlier upload `47189302…`) | first public beta, no scenes | never flashed; withdrawn |
 | `9b4f0a33…` | first v1.0, own scenes | released, superseded |
 | `27858253…` | final round: BPM button, names, LATCH, new animation | released, superseded |
-| **`9dcb6072…`** | **final v1.0**: SCENE SWITCH, SCENE TAP, FS2 HOLD, LED options | **current** |
+| `9dcb6072…` | final v1.0: SCENE SWITCH, SCENE TAP, FS2 HOLD, LED options | released, superseded |
+| **`e9151fff…`** | **final v1.0 + TAP LED** | **current** |

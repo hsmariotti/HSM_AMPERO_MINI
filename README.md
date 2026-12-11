@@ -41,7 +41,7 @@ python3 firmware/build.py "Ampero Mini_firmware_V2.2.bin"
 | File | SHA-256 |
 |---|---|
 | Official `Ampero Mini_firmware_V2.2.bin` | `2928e3ca297cce1759944418cb91ce73a936a6b35032219086b652c3708c6f7c` |
-| `HSM_AMPERO_MINI_v1.0.bin` | `9dcb6072c5c13637ae92a5f57177fcc740e1f70b22548afbb49932cbb3f686e2` |
+| `HSM_AMPERO_MINI_v1.0.bin` | `e9151fff5d83114e4ee8d9a737b56c2767afbe2aff06e18fb2cb5f8e7dce97e3` |
 
 ## Installing
 
@@ -67,9 +67,10 @@ python3 firmware/build.py "Ampero Mini_firmware_V2.2.bin"
 | Footswitches in a preset with scenes | FS1 / FS2 tap: previous / next scene | the same, or with **SCENE SWITCH** **FS1 to FS4 = scenes 1 to 4** (an external pedal reaches scene 3 or 4) |
 | Footswitch LEDs, normal role | cyan | **white**, or the colour you pick (**GLOBAL LED**) |
 | LED of the layer opened by holding FS1 | green off, red on | **your FS1 LED colour (red), steady off, pulsing at the tap tempo on** |
-| LED of the layer opened by holding FS2 | blue, flashing | **your FS2 LED colour (blue)**, same flashing for TAP TEMPO |
+| LED of the layer opened by holding FS2 | blue, flashing | **your FS2 LED colour (blue)**, flashing for TAP TEMPO as before, or as **TAP LED** says |
 | Click on FS2 in that layer | tap tempo | **FS2 HOLD: TAP TEMPO, CTRL 1, CTRL 2 or CTRL 3** |
 | How an active LED looks | n/a | **ACTIVE LED: PULSE 1, PULSE 2, STATIC or BLINK** |
+| How the tap tempo light looks | flashing | **TAP LED: PULSE 1, PULSE 2, STATIC or BLINK** (BLINK is Hotone's flash) |
 | EXP/FS jack | EXP, Single FS, Dual FS | the same, plus **LATCH** (latching amp footswitch) |
 | GLOBAL › EXP/FS | one page | **four pages** (> and <) |
 | Tap tempo | follows each preset | PRESET as before, or **one GLOBAL tempo** |
@@ -214,7 +215,7 @@ Everything below lives in **GLOBAL › EXP/FS**, which now has **four pages**: *
 | 1 | Hotone's own settings (jack mode and so on), as before, plus **LATCH** |
 | 2 | **SCENE SWITCH**, **SCENE TAP** and **FS2 HOLD** |
 | 3 | **FS1 LED**, **FS2 LED**, **GLOBAL LED** |
-| 4 | **ACTIVE LED** |
+| 4 | **ACTIVE LED**, **TAP LED** |
 
 All of it is kept in the pedal's settings. A Factory Reset puts every option back to
 its default.
@@ -226,7 +227,7 @@ its default.
 | Normal footswitch role (home screen, tuner, drums) | 🔵 cyan | ⚪ **white** (**GLOBAL LED**) |
 | Layer opened by holding FS1, CTRL off | 🟢 green | 🔴 **red, steady** (**FS1 LED**) |
 | Same layer, CTRL on | 🔴 red, steady | 🔴 **pulsing at the tap tempo** (**ACTIVE LED**) |
-| Layer opened by holding FS2 | 🔵 blue, flashing | 🔵 **blue** (**FS2 LED**), flashing as before for TAP TEMPO |
+| Layer opened by holding FS2 | 🔵 blue, flashing | 🔵 **blue** (**FS2 LED**), flashing as before for TAP TEMPO, or as **TAP LED** says |
 
 **Page 3: the colours.** Seven colours (RED, GREEN, BLUE, YELLOW, CYAN, PURPLE, WHITE):
 
@@ -240,7 +241,7 @@ its default.
 
 The scene colours of presets with scenes do not use these three options.
 
-**Page 4: ACTIVE LED.** How an *active* LED looks: the scene that is playing (with SCENE
+**Page 4: ACTIVE LED and TAP LED.** **ACTIVE LED** is how an *active* LED looks: the scene that is playing (with SCENE
 SWITCH), and a CTRL that is on in the FS1 layer (or in the FS2 layer, if FS2 HOLD is a CTRL).
 
 | Option | The LED |
@@ -250,11 +251,16 @@ SWITCH), and a CTRL that is on in the FS1 layer (or in the FS2 layer, if FS2 HOL
 | **STATIC** | stays on, no pulse |
 | **BLINK** | hard on and off, half a beat each |
 
-![ACTIVE LED on page 4](images/screens/exp-fs-active-led.png)
+![ACTIVE LED and TAP LED on page 4](images/screens/exp-fs-active-led.png)
 
 The LEDs of the pedal are on or off only, so the pulse is made by switching them very
-fast. If you ever see flicker, STATIC and BLINK do not use it. **TAP TEMPO** (see below)
-always blinks hard, whatever ACTIVE LED says.
+fast. If you ever see flicker, STATIC and BLINK do not use it.
+
+**TAP LED** is the same four choices for the light of the **tap tempo** (the FS2 LED in the
+layer opened by holding FS2, with FS2 HOLD on TAP TEMPO): **BLINK** (default) is Hotone's hard
+flash on every beat, so nothing changes until you pick another. **PULSE 1**, **PULSE 2** and
+**STATIC** work as above, but only for the tap tempo light, whatever ACTIVE LED says. The colour
+is still your FS2 LED colour.
 
 **Page 2: FS2 HOLD.** In a preset **without scenes**, holding FS2 opens a layer, as
 Hotone made it, where a click on FS2 is the tap tempo. **FS2 HOLD** chooses what that click
@@ -262,7 +268,7 @@ does, in **any** EXP/FS mode:
 
 | FS2 HOLD | A click on FS2 in that layer | LED of FS2 |
 |---|---|---|
-| TAP TEMPO (default) | tap tempo, as Hotone | flashes hard at the tempo |
+| TAP TEMPO (default) | tap tempo, as Hotone | what **TAP LED** says (default BLINK: flashes hard at the tempo) |
 | CTRL 1, CTRL 2 or CTRL 3 | switches that CTRL, like any other footswitch assigned to it | steady when off, pulsing when on |
 
 ![FS2 HOLD set to CTRL 2](images/screens/exp-fs-fs2-hold.png)
@@ -364,9 +370,11 @@ official file. This recovery has not been tested with a broken firmware.
   SWITCH, FS2 HOLD, LATCH mode, tap tempo, the BPM button, global EQ screens and limits,
   theme). The screens above come from the same
   emulator. Hardware and the audio processor are simulated.
-* **Real pedal:** the author has flashed this exact v1.0 on an Ampero Mini and
-  approved it, scenes included. LATCH mode and SCENE SWITCH with a real external
-  footswitch, global tap tempo and global EQ are still waiting for specific
+* **Real pedal:** the build before this one (`9dcb6072…`) was flashed on an Ampero
+  Mini by the author and approved, scenes included. This build only adds **TAP LED**; the
+  author approved its release, but TAP LED itself has been checked in the emulator only, so far
+  with no report from a real pedal. LATCH mode and SCENE SWITCH with a real external
+  footswitch, global tap tempo and global EQ are also still waiting for specific
   confirmation on hardware.
 
 News and reports: the repository's

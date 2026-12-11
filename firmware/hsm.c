@@ -79,6 +79,11 @@ typedef unsigned int u32;
 #define OPT_FS1_SHIFT  1u                                        /* bits 1-3, 10-12, 13-15: the colours of the */
 #define OPT_FS2_SHIFT  10u                                       /* FS1 LED, the FS2 LED and the GLOBAL LED, */
 #define OPT_IDLE_SHIFT 13u                                       /* see led_colour() */
+/* TAP LED: one more word of that area, with its own tag in the high byte, so that
+ * anything else there (never saved, factory reset) reads as BLINK. Bits 0-1: the
+ * same four choices as ACTIVE LED. */
+#define TAPLED_AT      (*(volatile u16 *)0x20008956)
+#define TAPLED_TAG     0x5400u
 #define JACK_DUAL      2
 
 #define MAGIC          0x5447u
@@ -361,9 +366,10 @@ static u32 fs2_hold(void)
 /* ACTIVE LED: what the LED of an active function (a scene, a CTRL that is on) does:
  * 0 PULSE 1 (the light falls from 100% to 20% in each beat of the tap tempo),
  * 1 PULSE 2 (to 40%), 2 STATIC (stays on, no pulse), 3 BLINK (on and off, half a
- * beat each). The factory value is 0. TAP TEMPO always blinks. Bits 7 and 8; a
- * value an earlier test build left in bit 9 counts as PULSE 1. */
+ * beat each). The factory value is 0. The tap tempo light has its own choice, TAP
+ * LED. Bits 7 and 8; a value an earlier test build left in bit 9 counts as PULSE 1. */
 #define LED_LEVELS     4u
+#define LED_BLINK      3u
 
 static u32 led_level(void)
 {
@@ -379,6 +385,15 @@ static void led_level_set(int level)
     if (level > (int)LED_LEVELS - 1)
         level = (int)LED_LEVELS - 1;
     options_set((options() & ~(7u << OPT_LED_SHIFT)) | (u32)level << OPT_LED_SHIFT);
+}
+
+/* TAP LED: what the FS2 LED does while it shows the tap tempo. Same four choices;
+ * the factory value is BLINK, the flash of the Hotone. */
+static u32 tap_led(void)
+{
+    u32 word = TAPLED_AT;
+
+    return (word & 0xfffcu) == TAPLED_TAG ? word & 3u : LED_BLINK;
 }
 
 /* The colours of the LEDs (GLOBAL > EXP/FS page 3): FS1 LED and FS2 LED are what
@@ -416,6 +431,20 @@ static void led_redraw(void)
     *(volatile u16 *)0x2000617a = 0xff;
     *(volatile u16 *)0x20006170 = 0;          /* and what the CTRL layers drew */
     *(volatile u32 *)0x2001362c = 0;
+}
+
+static void tap_led_set(int level)
+{
+    if (level < 0)
+        level = 0;
+    if (level > (int)LED_LEVELS - 1)
+        level = (int)LED_LEVELS - 1;
+    if ((u32)level == tap_led())
+        return;
+    TAPLED_AT = (u16)(TAPLED_TAG | (u32)level);
+    SAVE_SOON = 10;
+    SCR_REDRAW = 1;
+    led_redraw();
 }
 
 static void led_colour_set(u32 which, int colour)
@@ -511,7 +540,7 @@ static void draw_pedals(void)
     row(last, "FS2 HOLD", 3, (int)fs2_hold(), hold_name[fs2_hold()]);
 }
 
-/* Page 3: the colours of the LEDs. Page 4: ACTIVE LED. */
+/* Page 3: the colours of the LEDs. Page 4: ACTIVE LED and TAP LED. */
 static void led_pages_move(int page, int n, int up, int percent)
 {
     int step = up ? 1 : -1;
@@ -521,6 +550,8 @@ static void led_pages_move(int page, int n, int up, int percent)
                                            : (percent * ((int)COLOURS_LED - 1) + 50) / 100);
     else if (page == 3 && n == 0)
         led_level_set(percent < 0 ? (int)led_level() + step : (percent * ((int)LED_LEVELS - 1) + 50) / 100);
+    else if (page == 3 && n == 1)
+        tap_led_set(percent < 0 ? (int)tap_led() + step : (percent * ((int)LED_LEVELS - 1) + 50) / 100);
 }
 
 static void draw_led_pages(int page)
@@ -533,8 +564,9 @@ static void draw_led_pages(int page)
         for (u32 n = 0; n < 3; n++)
             row((int)n, label[n], (int)COLOURS_LED - 1, (int)led_colour(n), led_colour_name[led_colour(n)]);
     } else {
-        pedal_rows(1);
+        pedal_rows(2);
         row(0, "ACTIVE LED", (int)LED_LEVELS - 1, (int)led_level(), led_name[led_level()]);
+        row(1, "TAP LED", (int)LED_LEVELS - 1, (int)tap_led(), led_name[tap_led()]);
     }
 }
 
@@ -749,8 +781,11 @@ int ui_drag(u32 message, const int *info, u32 unused, u32 tab)
  * 100%, STATIC stays on, BLINK is on and off. The LEDs are only on or off (a shift
  * register), so the light is made by switching them very fast: the scan routine
  * runs once per millisecond and this runs just before it, with a sigma-delta count
- * that decides on or off. The stock scan ignores state 3. */
+ * that decides on or off. State 4 is the same thing for the tap tempo light and
+ * follows TAP LED (its BLINK is the stock flash, state 2). The stock scan ignores
+ * states 3 and 4. */
 #define LED_PULSE      3
+#define LED_TAP        4
 #define LED_STATE      ((volatile u8 *)0x20004c78)          /* what each of the 6 channels shows */
 #define LED_ONLEVEL    ((volatile u8 *)0x20004c84)          /* pin level that lights it */
 #define LED_APPLIED    ((volatile u8 *)0x20004c8a)          /* what the scan drew last */
@@ -768,23 +803,26 @@ static u32 pulse_ms;
 void pulse_scan(void)
 {
     u32 now = SYS_MS, elapsed = now - pulse_ms, beat = TEMPO_NOW;
-    u32 level = led_level(), low = level ? PULSE_FULL * 2u / 5u : PULSE_FULL / 5u;   /* 40%, 20% */
 
     pulse_ms = now;
     if (beat < 100u)
         beat = 100u;
     for (u32 g = 0; g < 2u; g++) {
         struct pulse *p = &pulse[g];
-        u32 mask = 0, high = 0, fresh = 0;
+        u32 mask = 0, high = 0, fresh = 0, tap = 0;
 
         for (u32 i = 3u * g; i < 3u * g + 3u; i++) {
-            if (LED_STATE[i] != LED_PULSE)
+            u8 state = LED_STATE[i];
+
+            if (state != LED_PULSE && state != LED_TAP)
                 continue;
             mask |= 1u << i;
+            if (state == LED_TAP)
+                tap = 1;
             if (LED_ONLEVEL[i])
                 high |= 1u << i;
-            if (LED_APPLIED[i] != LED_PULSE) {   /* the stock scan draws it again */
-                LED_APPLIED[i] = LED_PULSE;      /* when the state changes */
+            if (LED_APPLIED[i] != state) {       /* the stock scan draws it again */
+                LED_APPLIED[i] = state;          /* when the state changes */
                 fresh = 1;
             }
         }
@@ -802,7 +840,10 @@ void pulse_scan(void)
             if (p->phase >= beat)
                 p->phase %= beat;
         }
-        if (level == 3u)                       /* BLINK: on half a beat, off the other half */
+        u32 level = tap ? tap_led() : led_level();
+        u32 low = level ? PULSE_FULL * 2u / 5u : PULSE_FULL / 5u;   /* 40%, 20% */
+
+        if (level == LED_BLINK)                /* on half a beat, off the other half */
             p->count += p->phase * 2u < beat ? PULSE_FULL : 0u;
         else if (level == 2u)                  /* STATIC: always on */
             p->count += PULSE_FULL;
@@ -879,8 +920,8 @@ static int ctrl_is_on(u32 hold)               /* hold: 1 to 3 */
 }
 
 /* Draws the FS2 LED while it is in that layer, in the colour of FS2 LED (blue):
- * flashing hard once per beat for TAP TEMPO (Hotone's); for a CTRL fixed when it is
- * off and pulsing when it is on. Replaces the stock block, and like it redraws only
+ * for TAP TEMPO what TAP LED says (factory BLINK: Hotone's hard flash once per
+ * beat); for a CTRL fixed when it is off and pulsing when it is on. Replaces the stock block, and like it redraws only
  * when something changes (for the tap tempo, the tempo too). */
 void fs2_draw(void)
 {
@@ -892,10 +933,16 @@ void fs2_draw(void)
         return;
     FS2_CACHE = key;
     set_led(FS2_ALL, LED_OFF, 0);
-    if (hold == 0)
-        set_led(bits, LED_FLASH, (int)(tempo / 2u));
-    else
+    if (hold != 0) {
         set_led(bits, (key & 0xffffu) == DRAWN_ON ? LED_PULSE : LED_ON, 0);
+    } else if (tap_led() == LED_BLINK) {
+        set_led(bits, LED_FLASH, (int)(tempo / 2u));
+    } else {
+        set_led(bits, LED_TAP, 0);
+        for (u32 i = 3; i < 6; i++)           /* a new tempo starts a new beat */
+            if (bits & 1 << i)
+                LED_APPLIED[i] = 0;
+    }
 }
 
 /* The two places where the stock routine lights both LEDs white when nothing is

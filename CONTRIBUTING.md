@@ -41,7 +41,7 @@ needed: `assemble.py` links the code itself).
 ```bash
 python3 firmware/build.py "Ampero Mini_firmware_V2.2.zip"     # or the .bin inside it
 shasum -a 256 firmware/HSM_AMPERO_MINI_v1.0.bin
-# 9dcb6072c5c13637ae92a5f57177fcc740e1f70b22548afbb49932cbb3f686e2  <- unchanged sources
+# e9151fff5d83114e4ee8d9a737b56c2767afbe2aff06e18fb2cb5f8e7dce97e3  <- unchanged sources
 ```
 
 If the hash differs on unchanged sources, stop: your input is not the official V2.2, or

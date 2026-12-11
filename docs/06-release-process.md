@@ -16,7 +16,7 @@ A release is three things that must agree with each other:
 Identity is the **SHA-256** of `HSM_AMPERO_MINI_v1.0.bin`. So far every build has kept the
 version name `1.0` (the `VERSION` file drives the boot animation text, the About string and the
 file name), so the hash, not the name, says *which* v1.0 you have. Current:
-`9dcb6072c5c13637ae92a5f57177fcc740e1f70b22548afbb49932cbb3f686e2`. Decide with the owner
+`e9151fff5d83114e4ee8d9a737b56c2767afbe2aff06e18fb2cb5f8e7dce97e3`. Decide with the owner
 whether a new feature round gets a new version number.
 
 ## 6.2 The path of a change, step by step

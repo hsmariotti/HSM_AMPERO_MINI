@@ -155,3 +155,21 @@ build above, which is no longer the one this repository makes.
 
 SHA-256 of `HSM_AMPERO_MINI_v1.0.bin`:
 `9dcb6072c5c13637ae92a5f57177fcc740e1f70b22548afbb49932cbb3f686e2`
+
+## 10. TAP LED
+
+After the last round the author asked for one more option: to choose how the **tap tempo
+light** looks, with the same four looks as ACTIVE LED. It became a second row on page 4 of
+GLOBAL › EXP/FS, **TAP LED**: PULSE 1, PULSE 2, STATIC or BLINK, with BLINK, Hotone's own
+flash, as the default so that nothing changes until the author picks another one.
+
+The stock LED driver had no use for it, but it ignores every state above 2, so the tap tempo
+light got a state of its own (4) next to the "active" one (3), drawn by the same software pulse.
+The options word had no free bits, so TAP LED has a word of its own in the same unused part of
+the settings. The emulator checks it millisecond by millisecond, as it does for ACTIVE LED.
+
+The author asked to release it as v1.0 (the name did not change; the hash did). It replaces
+the build above, which is no longer the one this repository makes.
+
+SHA-256 of `HSM_AMPERO_MINI_v1.0.bin`:
+`e9151fff5d83114e4ee8d9a737b56c2767afbe2aff06e18fb2cb5f8e7dce97e3`

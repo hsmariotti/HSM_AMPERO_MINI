@@ -14,6 +14,7 @@ Verified only by emulation (the author approved v1.0 as a whole on the pedal, sc
 | **Global tap tempo** | the tempo survives preset changes; the first tap does not reset it; a preset received over USB does not replace it |
 | **Global EQ** | at 0 dB / volume 50 it does not change the sound; every control audibly does what it says; **EQ OFF before a rollback** |
 | **ACTIVE LED pulse** | no visible flicker on the real LED; if there is, PULSE 2, STATIC or BLINK |
+| **TAP LED** | on the real LED: PULSE 1, PULSE 2 and STATIC in the FS2 hold layer with FS2 HOLD on TAP TEMPO (flicker, and the beat restarting on each tap); the setting survives a power cycle; a factory reset returns it to BLINK |
 | **Scene changes** | no audio clicks when changing scenes with delay or reverb tails |
 
 Reports, with the firmware hash, steps and result, are the most valuable contribution.

@@ -115,6 +115,7 @@ and restored with the rest and cleared by a factory reset. We use it:
 | `0x2000894C` / `4E` | global tap tempo: magic `0x5447`, then the tempo in ms (240–1500) |
 | `0x20008950` | "HSM theme already switched on once": `0x4D48` |
 | `0x20008952` / `54` | options word: magic `0x5343`, then the bit field in [TECHNICAL.md](../TECHNICAL.md#global-settings) |
+| `0x20008956` | TAP LED: `0x5400` + mode 0 to 3; anything else = BLINK. Offsets `0x66` to `0xCD` of the settings block (base `0x200088E6`) are not range-checked by the stock load routine at `0x16BA0`, and the block's 250 bytes are saved with a CRC |
 
 ## 3.5 The preset layout (bytes from `PRESET`)
 
@@ -151,7 +152,7 @@ The external scan (`0x185DE`) receives `event`: `event >> 4` is the plug part (2
   **G = 0x01, R = 0x02, B = 0x04** for FS1; the same shifted left by 3 for FS2
   (`0x07` / `0x38` mean "FS1 / FS2, all colours"). So white is `0x07`, cyan `0x05`, yellow `0x03`.
 * `set_led(colours, state, ms)`: state **0 off, 1 on, 2 flash** (stock, `ms` is the half period).
-  **State 3 is ours**: "active". The stock scan treats it as already drawn.
+  **States 3 and 4 are ours**: 3 "active" (follows ACTIVE LED), 4 the tap tempo light (follows TAP LED). The stock scan ignores every state above 2, so it treats them as already drawn.
 * Hardware: the channels sit behind a 32-bit shift register, written by the **scan routine
   at `0x19B2C`**, which a timer interrupt calls **once per millisecond**. The pin routine is
   `0x268D4(mask, level, 1)`. Per-channel RAM: state `0x20004C78[6]`, the pin level that lights

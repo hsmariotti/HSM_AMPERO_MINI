@@ -96,8 +96,9 @@ So every hardware-visible claim needs a person with a pedal.
 
 ## 5.5 What has been confirmed on a real pedal
 
-* The **author flashed the final v1.0** (`9dcb6072…`) on an Ampero Mini and approved it,
-  scenes included.
+* The **author flashed the previous final v1.0** (`9dcb6072…`) on an Ampero Mini and approved it,
+  scenes included. The current build (`e9151fff…`) only adds **TAP LED**; the author approved
+  its release, but TAP LED has been checked in the emulator only.
 * An earlier build flashed on the author's pedal had its HSM theme approved on the real screen,
   and one test build **froze** the pedal; that was fixed and the navigation test was added.
 * **Still waiting for specific confirmation on hardware:** LATCH mode and SCENE SWITCH with a

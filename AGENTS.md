@@ -27,7 +27,7 @@ official firmware does not use, and fixes the package header and checksum.
 firmware file ever has to be distributed.
 
 The result of v1.0 is `HSM_AMPERO_MINI_v1.0.bin`, SHA-256
-`9dcb6072c5c13637ae92a5f57177fcc740e1f70b22548afbb49932cbb3f686e2`. If you rebuild
+`e9151fff5d83114e4ee8d9a737b56c2767afbe2aff06e18fb2cb5f8e7dce97e3`. If you rebuild
 without changing the sources, you must get exactly this value. That is the first
 sanity check of any environment.
 
@@ -89,7 +89,7 @@ sanity check of any environment.
 ```bash
 # Build from the official file (Python 3, standard library only). Accepts Hotone's .zip or the .bin.
 python3 firmware/build.py "Ampero Mini_firmware_V2.2.bin"
-shasum -a 256 firmware/HSM_AMPERO_MINI_v1.0.bin      # must print 9dcb6072…86e2 for unchanged sources
+shasum -a 256 firmware/HSM_AMPERO_MINI_v1.0.bin      # must print e9151fff…97e3 for unchanged sources
 
 # After editing hsm.s / hsm.c / scenes.c (needs a clang with ARM support; Xcode's works)
 python3 firmware/assemble.py

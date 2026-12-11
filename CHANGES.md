@@ -23,9 +23,10 @@ behave as Hotone made it.
 | Footswitches in a preset with scenes | FS1 / FS2 tap: previous / next scene | the same, or with **SCENE SWITCH** **FS1 to FS4 = scenes 1 to 4** (an external pedal reaches scene 3 or 4) |
 | Footswitch LEDs, normal role | cyan | **white**, or the colour you pick (**GLOBAL LED**) |
 | LED of the layer opened by holding FS1 | green off, red on | **your FS1 LED colour (red), steady off, pulsing at the tap tempo on** |
-| LED of the layer opened by holding FS2 | blue, flashing | **your FS2 LED colour (blue)**, same flashing for TAP TEMPO |
+| LED of the layer opened by holding FS2 | blue, flashing | **your FS2 LED colour (blue)**, same flashing for TAP TEMPO unless you change **TAP LED** |
 | Click on FS2 in that layer | tap tempo | **FS2 HOLD: TAP TEMPO, CTRL 1, CTRL 2 or CTRL 3** |
 | How an active LED looks | n/a | **ACTIVE LED: PULSE 1, PULSE 2, STATIC or BLINK** |
+| How the tap tempo light looks | flashing | **TAP LED: PULSE 1, PULSE 2, STATIC or BLINK** (BLINK is Hotone's flash) |
 | EXP/FS jack | EXP, Single FS, Dual FS | the same, plus **LATCH** (latching amp footswitch) |
 | GLOBAL › EXP/FS | one page | **four pages** (> and <) |
 | Tap tempo | follows each preset | PRESET as before, or **one GLOBAL tempo** |
@@ -145,7 +146,7 @@ returns it to the defaults.
 | 1 | Hotone's own (jack mode and so on) plus LATCH, section 5 | |
 | 2 | SCENE SWITCH, SCENE TAP, FS2 HOLD | OFF, SCENE 3, TAP TEMPO |
 | 3 | FS1 LED, FS2 LED, GLOBAL LED | RED, BLUE, WHITE |
-| 4 | ACTIVE LED | PULSE 1 |
+| 4 | ACTIVE LED, TAP LED | PULSE 1, BLINK |
 
 In presets with scenes both LEDs show the scene colours (see Scenes). In the others:
 
@@ -154,7 +155,7 @@ In presets with scenes both LEDs show the scene colours (see Scenes). In the oth
 | Normal footswitch role, both LEDs (home screen, tuner, drums) | cyan | **white** (**GLOBAL LED**) |
 | Layer opened by holding FS1, CTRL off | green | **red, steady** (**FS1 LED**) |
 | Same layer, CTRL on | red, steady | **pulsing at the tap tempo** (**ACTIVE LED**) |
-| Layer opened by holding FS2 | blue, flashing | **blue** (**FS2 LED**), flashing for TAP TEMPO as before |
+| Layer opened by holding FS2 | blue, flashing | **blue** (**FS2 LED**), flashing for TAP TEMPO as before (or as **TAP LED** says) |
 
 When the tap tempo changes, the pulsing and the flashing follow it.
 
@@ -171,7 +172,7 @@ colours.
 
 ![The LED colours on page 3](images/screens/exp-fs-led-colours.png)
 
-**Page 4: ACTIVE LED.** It applies to everything that is *active*: the scene that is
+**Page 4: ACTIVE LED and TAP LED.** ACTIVE LED applies to everything that is *active*: the scene that is
 playing (with SCENE SWITCH, BASE and scene 2), a CTRL that is on in the layer of FS1, and a
 CTRL that is on in the layer of FS2 (when FS2 HOLD is a CTRL).
 
@@ -184,9 +185,22 @@ CTRL that is on in the layer of FS2 (when FS2 HOLD is a CTRL).
 
 * The LEDs only know on and off, so the pulse is made by switching them on and off
   very fast (software, about 1 kHz). If you notice flicker, use STATIC or BLINK.
-* **TAP TEMPO** (FS2 HOLD, below) always blinks hard, whatever ACTIVE LED is.
+* **TAP TEMPO** (FS2 HOLD, below) is not an *active* LED: its light has its own field, **TAP LED**.
 
-![ACTIVE LED on page 4](images/screens/exp-fs-active-led.png)
+**TAP LED** takes the same four values for the light of the tap tempo (the FS2 LED in the layer
+opened by holding FS2, with FS2 HOLD on TAP TEMPO), whatever ACTIVE LED is:
+
+| Value | The tap tempo light |
+|---|---|
+| **BLINK** (default) | Hotone's own hard flash, half a beat on and half off |
+| **PULSE 1** | falls from 100% to 20% on every beat, then jumps back to 100% |
+| **PULSE 2** | the same, falling to 40% |
+| **STATIC** | stays on |
+
+A new tap starts a new beat. The colour is still the one of FS2 LED. The default does not
+change anything compared with the previous v1.0 build.
+
+![ACTIVE LED and TAP LED on page 4](images/screens/exp-fs-active-led.png)
 
 **Page 2: FS2 HOLD.** Only in a preset **without scenes**: holding FS2 opens a layer in
 which, in Hotone's firmware, a click on FS2 is the tap tempo. FS2 HOLD says what that click
@@ -194,7 +208,7 @@ does, in **every** EXP/FS mode:
 
 | Value | A click on FS2 in that layer | LED of FS2 |
 |---|---|---|
-| TAP TEMPO (default) | tap tempo, as Hotone | flashes hard at the tempo |
+| TAP TEMPO (default) | tap tempo, as Hotone | what **TAP LED** says (default BLINK: flashes hard at the tempo) |
 | CTRL 1, CTRL 2, CTRL 3 | acts as any footswitch assigned to that CTRL (it switches the blocks it points to in CTRL/EXP › CTRL Settings) | steady when off, pulsing when on |
 
 CTRL 4 is not offered: Ampero Editor does not know it. In a preset with scenes, holding FS2
